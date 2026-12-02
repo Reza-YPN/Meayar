@@ -105,6 +105,13 @@ const NAV_GROUPS: NavGroup[] = [
         icon: GraduationCap,
         roles: ["employee", "evaluator", "manager"],
         description: "شناسایی شکاف شایستگی، دوره‌های پیشنهادی هوشمند و آزمون‌های مهارت‌افزایی.",
+        subItems: [
+          { name: "۱. آموزش‌های ویدیویی مهارتی", path: "/training?tab=video", roles: ["employee", "evaluator", "manager"] },
+          { name: "۲. آموزش‌های متنی و اسناد", path: "/training?tab=text", roles: ["employee", "evaluator", "manager"] },
+          { name: "۳. آموزش‌های صوتی و پادکست‌ها", path: "/training?tab=audio", roles: ["employee", "evaluator", "manager"] },
+          { name: "۴. دوره‌های جبرانی عملکرد", path: "/training?tab=remediation", roles: ["employee", "evaluator", "manager"] },
+          { name: "۵. تحلیل مهارت‌ها و پایش تیمی", path: "/training?tab=analytics", roles: ["employee", "evaluator", "manager"] },
+        ],
       },
     ],
   },
@@ -147,9 +154,11 @@ const NAV_GROUPS: NavGroup[] = [
         path: "/health",
         icon: HeartPulse,
         roles: ["employee", "manager"],
-        description: "پرونده سلامت، معاینات دوره‌ای و توصیه‌های بهداری فراجا.",
+        description: "پرونده سلامت، معاینات دوره‌ای، هوش هیجانی و توصیه‌های بهداری فراجا.",
         subItems: [
-          { name: "پرونده سلامت و توصیه‌ها", path: "/health", roles: ["employee", "manager"] },
+          { name: "۱. پرونده سلامت و بیومتریک", path: "/health?tab=records", roles: ["employee", "manager"] },
+          { name: "۲. هوش هیجانی و پایش روان‌شناختی", path: "/health?tab=eq", roles: ["employee", "manager"] },
+          { name: "۳. نوبت‌ها و کمیسیون بهداری", path: "/health?tab=appointments", roles: ["employee", "manager"] },
           { name: "درخواست‌های چک‌آپ بهداری", path: "/health/requests", roles: ["employee"] },
         ],
       },
@@ -171,11 +180,23 @@ const NAV_GROUPS: NavGroup[] = [
         ],
       },
       {
-        name: "فرهنگ سازمانی (CULTURAI)",
+        name: "فرهنگ سازمانی",
         path: "/culture",
         icon: Compass,
         roles: ["employee", "evaluator", "manager"],
-        description: "پایش فرهنگ سازمانی فراجا بر مبنای مدل ادگار شاین و CULTURAI.",
+        badge: "ویژه",
+        description: "مدیریت فرهنگ سازمانی فراجا، نظرسنجی پرسنل، ارزیابی ۴ سطحی و راهنمای مشاغل.",
+        subItems: [
+          { name: "۱. نظرسنجی و منشور پرسنل", path: "/culture?tab=personnel", roles: ["employee", "evaluator", "manager"] },
+          { name: "۲. بارگذاری و داده‌های اکسل", path: "/culture?tab=studio", roles: ["employee", "evaluator", "manager"] },
+          { name: "۳. استخراج فرهنگ از فرم‌ها", path: "/culture?tab=strategic", roles: ["evaluator", "manager"] },
+          { name: "۴. مقایسه دو یگان", path: "/culture?tab=compare", roles: ["employee", "evaluator", "manager"] },
+          { name: "۵. داشبورد فرهنگ یگان", path: "/culture?tab=dashboard", roles: ["employee", "evaluator", "manager"] },
+          { name: "۶. سنجش ۴ سطحی و هادی", path: "/culture?tab=assessment", roles: ["employee", "evaluator", "manager"] },
+          { name: "۷. برنامه‌های فرهنگ‌سازی", path: "/culture?tab=steps", roles: ["employee", "evaluator", "manager"] },
+          { name: "۸. راهنمای رفتاری مشاغل", path: "/culture?tab=job_guide", roles: ["employee", "evaluator", "manager"] },
+          { name: "۹. راهنمای کامل استفاده (PDF)", path: "/culture?tab=manual", roles: ["employee", "evaluator", "manager"] },
+        ],
       },
       {
         name: "مشارکت اجتماعی و رویدادها",
@@ -465,7 +486,13 @@ export function Layout({ children }: { children: ReactNode }) {
                           )}
                           onClick={() => {
                             if (hasSub && !isCollapsed) {
-                              toggleMenu(item.path);
+                              setOpenMenus((prev) => ({ ...prev, [item.path]: true }));
+                              const target =
+                                item.path === "/culture"
+                                  ? "/culture"
+                                  : item.subItems?.[0]?.path || item.path;
+                              navigate(target);
+                              if (onCloseMobile) onCloseMobile();
                             } else {
                               navigate(item.path);
                               if (onCloseMobile) onCloseMobile();
@@ -739,15 +766,6 @@ export function Layout({ children }: { children: ReactNode }) {
       };
     }
 
-    if (path.startsWith("/culture")) {
-      return {
-        title: "سامانه پایش هوشمند فرهنگ سازمانی فراجا (CULTURAI)",
-        tabs: [
-          { name: "واکاوی و داشبورد فرهنگ", path: "/culture", roles: ["employee", "evaluator", "manager"] },
-        ]
-      };
-    }
-    
     return null;
   };
 
@@ -758,12 +776,12 @@ export function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div
-      className="flex h-screen bg-slate-50 text-slate-800 font-sans relative overflow-hidden"
+      className="flex h-screen print:h-auto bg-slate-50 print:bg-white text-slate-800 font-sans relative overflow-hidden print:overflow-visible print:block"
       dir="rtl"
     >
       {/* Sidebar for Desktop */}
       <aside className={cn(
-        "bg-white border-l border-slate-200 flex flex-col hidden md:flex shrink-0 transition-all duration-300",
+        "bg-white border-l border-slate-200 flex flex-col hidden md:flex shrink-0 transition-all duration-300 print:hidden",
         isSidebarCollapsed ? "w-20" : "w-64"
       )}>
         {renderSidebarContent(false)}
@@ -772,7 +790,7 @@ export function Layout({ children }: { children: ReactNode }) {
       {/* Mobile Drawer Backdrop */}
       {isMobileSidebarOpen && (
         <div 
-          className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 md:hidden"
+          className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 md:hidden print:hidden"
           onClick={() => setIsMobileSidebarOpen(false)}
         />
       )}
@@ -780,7 +798,7 @@ export function Layout({ children }: { children: ReactNode }) {
       {/* Mobile Sidebar Slide-over Drawer */}
       <aside 
         className={cn(
-          "fixed top-0 bottom-0 right-0 w-72 bg-white z-50 md:hidden flex flex-col shadow-2xl transition-transform duration-300 ease-out border-l border-slate-200",
+          "fixed top-0 bottom-0 right-0 w-72 bg-white z-50 md:hidden flex flex-col shadow-2xl transition-transform duration-300 ease-out border-l border-slate-200 print:hidden",
           isMobileSidebarOpen ? "translate-x-0" : "translate-x-full"
         )}
       >
@@ -788,9 +806,9 @@ export function Layout({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col overflow-hidden min-w-0">
+      <main className="flex-1 flex flex-col overflow-hidden print:overflow-visible print:block min-w-0">
         {/* Header */}
-        <header className="h-16 bg-white border-b border-slate-200/90 flex items-center justify-between px-3 md:px-6 shrink-0 gap-3">
+        <header className="h-16 bg-white border-b border-slate-200/90 flex items-center justify-between px-3 md:px-6 shrink-0 gap-3 print:hidden">
           <div className="flex items-center gap-2.5 shrink-0">
             <button 
               onClick={() => setIsMobileSidebarOpen(true)}
@@ -886,10 +904,10 @@ export function Layout({ children }: { children: ReactNode }) {
               <button 
                 onClick={() => setIsWalkthroughModalOpen(true)}
                 className="hover:text-slate-900 cursor-pointer transition p-1.5 rounded-lg hover:bg-slate-100 flex items-center gap-1 text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200/80 px-2"
-                title="شناسنامه و سند راهنمای جامع کل سامانه (Walkthrough & PDF Export)"
+                title="سند جامع معماری و استاندارد معیار فراجا — نسخه ۵.۰.۰ (۳۵ صفحه رسمی و خروجی PDF)"
               >
                 <BookOpen className="w-3.5 h-3.5 text-emerald-700" />
-                <span className="hidden lg:inline text-[11px]">سند PDF</span>
+                <span className="hidden lg:inline text-[11px]">سند معیار (PDF)</span>
               </button>
 
               <button className="hover:text-rose-600 cursor-pointer p-1.5 rounded-lg hover:bg-rose-50 transition" title="خروج">
@@ -900,9 +918,9 @@ export function Layout({ children }: { children: ReactNode }) {
         </header>
 
         {/* Page Content & Sub-navigation bar */}
-        <div className="flex-1 overflow-auto flex flex-col bg-slate-50/50">
+        <div className="flex-1 overflow-auto print:overflow-visible flex flex-col bg-slate-50/50 print:bg-white">
           {visibleTabs.length > 0 && (
-            <div className="bg-white border-b border-slate-200/90 px-4 md:px-8 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2.5 shrink-0">
+            <div className="bg-white border-b border-slate-200/90 px-4 md:px-8 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2.5 shrink-0 print:hidden">
               <span className="text-xs font-black text-slate-900 flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
                 {sectionTabsInfo?.title}

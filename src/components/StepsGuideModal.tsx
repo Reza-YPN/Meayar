@@ -259,19 +259,14 @@ export function StepsGuideModal({
         </AnimatePresence>
 
         {/* Modal Header */}
-        <div className="p-5 sm:p-6 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between">
+        <div className="p-5 sm:p-6 bg-white border-b border-slate-200/90 text-slate-900 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-indigo-600/90 text-white flex items-center justify-center shadow-lg border border-indigo-400/30">
+            <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center">
               <Compass className="w-6 h-6" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-black text-sm sm:text-base">راهنما و ساختار گام‌های سامانه معیار (مدیریت عملکرد و یکپارچگی سازی استاندارد رفتاری)</h3>
-                <span className="bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-[10px] font-bold px-2 py-0.5 rounded-full hidden sm:inline-block">
-                  امکان ویرایش دستی و ذخیره‌سازی
-                </span>
-              </div>
-              <p className="text-xs text-slate-300 mt-0.5">آشنایی با گام‌های ارزیابی، شایستگی، آموزش و امکان ویرایش یا نوشتن دستی راهنما</p>
+              <h3 className="font-black text-sm sm:text-base text-slate-900">راهنما و ساختار گام‌های سامانه معیار (مدیریت عملکرد و استاندارد رفتاری)</h3>
+              <p className="text-xs text-slate-500 mt-0.5">آشنایی با گام‌های ارزیابی، شایستگی، آموزش و امکان ویرایش یا نوشتن دستی راهنما</p>
             </div>
           </div>
           
@@ -280,7 +275,7 @@ export function StepsGuideModal({
               <button
                 onClick={() => setConfirmResetOpen(true)}
                 title="بازنشانی متون به پیش‌فرض کارخانه"
-                className="p-2 rounded-xl text-slate-400 hover:text-amber-300 hover:bg-white/10 transition text-xs flex items-center gap-1.5"
+                className="p-2 rounded-xl text-slate-500 hover:text-amber-700 hover:bg-amber-50 transition text-xs flex items-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span className="text-[11px] hidden md:inline">بازنشانی متون اولیه</span>
@@ -289,7 +284,7 @@ export function StepsGuideModal({
 
             <button 
               onClick={onClose}
-              className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-white/10 transition"
+              className="text-slate-400 hover:text-slate-700 p-2 rounded-xl hover:bg-slate-100 transition cursor-pointer"
               title="بستن"
             >
               <X className="w-5 h-5" />
@@ -378,9 +373,9 @@ export function StepsGuideModal({
                 <button
                   key={s.id}
                   onClick={() => setSelectedStepId(s.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 border ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 border cursor-pointer ${
                     isSelected
-                      ? "bg-indigo-600 text-white border-indigo-700 shadow-md shadow-indigo-100"
+                      ? "bg-emerald-600 text-white border-emerald-600"
                       : "bg-white text-slate-700 hover:bg-slate-200 border-slate-200"
                   }`}
                 >
@@ -733,7 +728,7 @@ export function StepsGuideModal({
                       <Link
                         to={activeStep.link}
                         onClick={onClose}
-                        className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs shadow-md shadow-indigo-100 flex items-center gap-2 transition"
+                        className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center gap-2 transition"
                       >
                         <span>ورود به این بخش</span>
                         <ExternalLink className="w-3.5 h-3.5" />

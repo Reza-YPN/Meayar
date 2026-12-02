@@ -26,10 +26,24 @@
   body {
     font-family: "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     direction: rtl;
+    text-align: right;
     background-color: #f8fafc;
     color: #0f172a;
     line-height: 1.6;
     letter-spacing: -0.01em;
+  }
+
+  /* Stabilize RTL/LTR alignment and prevent >> / << or embedded LTR tokens from breaking text direction */
+  [dir="rtl"] {
+    direction: rtl;
+    unicode-bidi: isolate;
+  }
+
+  [dir="ltr"],
+  .font-mono,
+  .tabular-nums,
+  .bidi-isolate {
+    unicode-bidi: isolate;
   }
 
   /* Enhance tabular numbers for ranks, scores, and statistics */
@@ -88,17 +102,92 @@
   background-color: #94a3b8;
 }
 
+/* Shared Preview & Print Sheet Typography / Card Rules */
+.perf-print-sheet {
+  direction: rtl;
+  text-align: right;
+  font-family: "Vazirmatn", Tahoma, Arial, sans-serif;
+  letter-spacing: 0;
+  line-height: 1.75;
+  color: #0f172a;
+}
+
+.perf-print-sheet [dir="ltr"],
+.perf-print-sheet .font-mono,
+.perf-print-sheet .tabular-nums {
+  unicode-bidi: isolate;
+}
+
+.perf-print-sheet .sticky,
+.perf-print-sheet [class*="sticky"] {
+  position: static !important;
+  top: auto !important;
+  backdrop-filter: none !important;
+}
+
+.perf-print-sheet [class*="rounded-2xl"][class*="border"],
+.perf-print-sheet [class*="rounded-3xl"][class*="border"],
+.perf-print-sheet [class*="rounded-xl"][class*="border"],
+.perf-print-sheet .faraja-card {
+  padding: var(--perf-card-padding, 14pt) !important;
+  margin-bottom: 10pt !important;
+  overflow: visible !important;
+  box-shadow: none !important;
+  height: auto !important;
+  max-height: none !important;
+}
+
+.perf-print-sheet.perf-avoid-breaks [class*="rounded-2xl"][class*="border"]:not(:has(table)),
+.perf-print-sheet.perf-avoid-breaks [class*="rounded-3xl"][class*="border"]:not(:has(table)),
+.perf-print-sheet.perf-avoid-breaks .faraja-card,
+.perf-print-sheet.perf-avoid-breaks .print-avoid-break,
+.perf-print-sheet.perf-avoid-breaks tr {
+  break-inside: avoid !important;
+  page-break-inside: avoid !important;
+}
+
+.perf-print-sheet h1,
+.perf-print-sheet h2,
+.perf-print-sheet h3,
+.perf-print-sheet h4,
+.perf-print-sheet p,
+.perf-print-sheet li,
+.perf-print-sheet td,
+.perf-print-sheet th {
+  letter-spacing: 0 !important;
+  line-height: 1.75 !important;
+}
+
+.perf-print-sheet table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+}
+
+.perf-print-sheet td,
+.perf-print-sheet th {
+  padding: 6pt 8pt !important;
+}
+
+.perf-print-sheet [class*="overflow-x-auto"] {
+  overflow: visible !important;
+}
+
 /* =========================================================
    COMPREHENSIVE PRINT STYLESHEET (PDF & PAPER EXPORT)
    ========================================================= */
 @media print {
   @page {
     size: A4 portrait;
-    margin: 12mm 10mm 15mm 10mm;
+    margin: 12mm 11mm 14mm 11mm;
   }
 
-  /* Reset layout constraints so document flows across unlimited pages */
-  html, body, #root {
+  /* Reset layout constraints so document flows across unlimited pages cleanly */
+  html,
+  body,
+  #root,
+  main {
+    direction: rtl !important;
+    text-align: right !important;
     overflow: visible !important;
     height: auto !important;
     max-height: none !important;
@@ -108,21 +197,41 @@
     padding: 0 !important;
     margin: 0 !important;
     position: static !important;
+    font-family: "Vazirmatn", Tahoma, Arial, sans-serif !important;
+    letter-spacing: 0 !important;
+    line-height: 1.7 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
-  /* Hide entire application shell when printing the walkthrough */
+  /* Prevent sticky or blurred floating boxes from overlapping printed pages */
+  .sticky,
+  [class*="sticky"],
+  [class*="backdrop-blur"] {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    left: auto !important;
+    z-index: auto !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Hide app chrome during normal window.print() as well as dedicated print portals */
+  aside,
+  header,
+  .print\:hidden,
+  .print-hidden,
+  .no-print,
   body.print-walkthrough-active > #root > *:not(#walkthrough-printable-document),
   body.print-walkthrough-active nav,
-  body.print-walkthrough-active aside,
-  body.print-walkthrough-active header,
-  body.print-walkthrough-active .print\\:hidden,
-  .print-hidden,
-  .no-print {
+  body.perf-print-active > #root {
     display: none !important;
   }
 
-  /* Force printable document to display cleanly */
-  #walkthrough-printable-document {
+  /* Force printable documents to display cleanly */
+  #walkthrough-printable-document,
+  #performance-printable-document {
     display: block !important;
     position: static !important;
     width: 100% !important;
@@ -134,6 +243,54 @@
     border: none !important;
     padding: 0 !important;
     margin: 0 !important;
+    direction: rtl !important;
+    text-align: right !important;
+  }
+
+  /* Standardize spacing and typography inside all cards to prevent overlapping fonts */
+  .faraja-card,
+  .print-card,
+  [class*="rounded-2xl"][class*="border"],
+  [class*="rounded-3xl"][class*="border"],
+  [class*="rounded-xl"][class*="border"] {
+    padding: var(--perf-card-padding, 12pt 14pt) !important;
+    margin-bottom: 10pt !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    height: auto !important;
+    max-height: none !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  /* Text spacing & crisp Persian rendering without glyph collision */
+  h1, h2, h3, h4, h5, p, span, div, li, label, td, th {
+    letter-spacing: 0 !important;
+  }
+
+  p, li {
+    line-height: 1.75 !important;
+    orphans: 3;
+    widows: 3;
+  }
+
+  h1, h2, h3, h4, h5 {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+    line-height: 1.55 !important;
+    margin-bottom: 5pt !important;
+  }
+
+  /* Stabilize RTL / LTR text direction on print */
+  [dir="rtl"] {
+    direction: rtl !important;
+    unicode-bidi: isolate !important;
+  }
+
+  [dir="ltr"],
+  .font-mono,
+  .tabular-nums,
+  .bidi-isolate {
+    unicode-bidi: isolate !important;
   }
 
   /* Force page break rules */
@@ -147,24 +304,44 @@
     break-after: page !important;
   }
 
-  .avoid-break-inside {
+  .avoid-break-inside,
+  .print-avoid-break,
+  .faraja-card,
+  .recharts-wrapper,
+  blockquote,
+  [class*="rounded-2xl"][class*="border"]:not(:has(table)),
+  [class*="rounded-3xl"][class*="border"]:not(:has(table)) {
     page-break-inside: avoid !important;
     break-inside: avoid !important;
   }
 
+  /* Prevent clipping in scrollable containers & wide tables */
+  [class*="overflow-x-auto"] {
+    overflow: visible !important;
+  }
+
   /* Table and card rendering in print */
   table {
-    page-break-inside: auto;
+    page-break-inside: auto !important;
+    break-inside: auto !important;
+    width: 100% !important;
+    border-collapse: collapse !important;
   }
   tr {
-    page-break-inside: avoid;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
     page-break-after: auto;
   }
+  td, th {
+    padding: 5pt 7pt !important;
+    line-height: 1.6 !important;
+  }
   thead {
-    display: table-header-group;
+    display: table-header-group !important;
   }
   tfoot {
-    display: table-footer-group;
+    display: table-footer-group !important;
   }
 }
+
 

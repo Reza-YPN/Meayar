@@ -20,11 +20,10 @@ import {
   ChevronLeft
 } from 'lucide-react';
 import { 
-  FARAJA_FULL_24_PAGES, 
+  FARAJA_FULL_35_PAGES, 
   WALKTHROUGH_PAGES_META, 
   MASTER_GEMINI_PROMPT, 
-  FULL_COMBINED_MARKDOWN,
-  WalkthroughPageItem
+  FULL_COMBINED_MARKDOWN 
 } from '../data/farajaFullWalkthroughPages';
 import { generateWalkthroughPrintableHtml } from '../utils/generateWalkthroughPrintableHtml';
 
@@ -37,7 +36,7 @@ export const SystemWalkthroughModal: React.FC<SystemWalkthroughModalProps> = ({
   isOpen,
   onClose
 }) => {
-  const [activeChapter, setActiveChapter] = useState<'all' | 'pages_plan' | 'gemini_protocol' | 'intro' | 'employee' | 'evaluator' | 'manager' | 'gis' | 'synergy'>('all');
+  const [activeChapter, setActiveChapter] = useState<'all' | 'pages_plan' | 'gemini_protocol' | 'intro' | 'employee' | 'culture' | 'evaluator' | 'manager' | 'gis' | 'synergy'>('all');
   const [copiedNotification, setCopiedNotification] = useState<string | null>(null);
   const [isPrinting, setIsPrinting] = useState<boolean>(false);
 
@@ -45,12 +44,12 @@ export const SystemWalkthroughModal: React.FC<SystemWalkthroughModalProps> = ({
 
   // Filter pages for view
   const visiblePages = activeChapter === 'all'
-    ? FARAJA_FULL_24_PAGES
+    ? FARAJA_FULL_35_PAGES
     : activeChapter === 'pages_plan' || activeChapter === 'gemini_protocol'
     ? []
-    : FARAJA_FULL_24_PAGES.filter(p => p.chapterId === activeChapter);
+    : FARAJA_FULL_35_PAGES.filter(p => p.chapterId === activeChapter);
 
-  // Robust printing mechanism: Dedicated Clean Printable Iframe ensuring 100% of all 24 pages print
+  // Robust printing mechanism: Dedicated Clean Printable Iframe ensuring 100% of all 35 pages print cleanly with RTL & Vazirmatn ready
   const handlePrint = (chapterId?: string) => {
     setIsPrinting(true);
 
@@ -74,17 +73,29 @@ export const SystemWalkthroughModal: React.FC<SystemWalkthroughModalProps> = ({
         doc.write(generateWalkthroughPrintableHtml(chapterId || 'all'));
         doc.close();
 
-        setTimeout(() => {
-          try {
-            printFrame.contentWindow?.focus();
-            printFrame.contentWindow?.print();
-            setIsPrinting(false);
-          } catch (iframeErr) {
-            console.warn('Iframe print fallback to window print', iframeErr);
-            window.print();
-            setIsPrinting(false);
-          }
-        }, 600);
+        const triggerIframePrint = () => {
+          setTimeout(() => {
+            try {
+              printFrame.contentWindow?.focus();
+              printFrame.contentWindow?.print();
+              setIsPrinting(false);
+            } catch (iframeErr) {
+              console.warn('Iframe print fallback to window print', iframeErr);
+              window.print();
+              setIsPrinting(false);
+            }
+          }, 500);
+        };
+
+        const frameFonts = (printFrame.contentWindow?.document as unknown as { fonts?: { ready: Promise<unknown> } })?.fonts;
+        if (frameFonts?.ready) {
+          Promise.race([
+            frameFonts.ready,
+            new Promise(resolve => setTimeout(resolve, 1800))
+          ]).then(triggerIframePrint).catch(triggerIframePrint);
+        } else {
+          triggerIframePrint();
+        }
       } else {
         window.print();
         setIsPrinting(false);
@@ -96,19 +107,19 @@ export const SystemWalkthroughModal: React.FC<SystemWalkthroughModalProps> = ({
     }
   };
 
-  // Standalone Printable Document Download (HTML / PDF) - ALL 24 PAGES
+  // Standalone Printable Document Download (HTML / PDF) - ALL 35 PAGES
   const handleDownloadFullPrintableHtml = () => {
     const htmlContent = generateWalkthroughPrintableHtml('all');
     const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', 'FARAJA_SYSTEM_WALKTHROUGH_FULL_24_PAGES.html');
+    link.setAttribute('download', 'FARAJA_MEYAR_SPECIFICATION_V5_0_FULL_35_PAGES.html');
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    setCopiedNotification('فایل کامل و ۲۴ صفحه‌ای سند معیار با موفقیت دانلود شد. با باز کردن این فایل، می‌توانید به صورت مستقیم با Ctrl+P به عنوان PDF کامل با صفحه‌بندی استاندارد A4 ذخیره فرمایید.');
+    setCopiedNotification('فایل کامل و ۳۵ صفحه‌ای سند معیار (نسخه ۵.۰.۰) با موفقیت دانلود شد. با باز کردن این فایل، می‌توانید به صورت مستقیم با Ctrl+P به عنوان PDF کامل با صفحه‌بندی استاندارد A4 ذخیره فرمایید.');
     setTimeout(() => setCopiedNotification(null), 7000);
   };
 
@@ -120,7 +131,7 @@ export const SystemWalkthroughModal: React.FC<SystemWalkthroughModalProps> = ({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `FARAJA_WALKTHROUGH_${targetChapter.toUpperCase()}.html`);
+    link.setAttribute('download', `FARAJA_MEYAR_V5_0_${targetChapter.toUpperCase()}.html`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -131,7 +142,7 @@ export const SystemWalkthroughModal: React.FC<SystemWalkthroughModalProps> = ({
 
   const handleCopyForGemini = () => {
     navigator.clipboard.writeText(FULL_COMBINED_MARKDOWN);
-    setCopiedNotification('متن کامل سند ۲۴ صفحه‌ای و مسترپرامپت پیام‌به‌پیام در حافظه کپی شد! اکنون می‌توانید آن را در چت جمنای قرار دهید.');
+    setCopiedNotification('متن کامل سند ۳۵ صفحه‌ای معیار و مسترپرامپت پیام‌به‌پیام در حافظه کپی شد! اکنون می‌توانید آن را در چت جمنای قرار دهید.');
     setTimeout(() => setCopiedNotification(null), 5000);
   };
 
@@ -146,12 +157,12 @@ export const SystemWalkthroughModal: React.FC<SystemWalkthroughModalProps> = ({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', 'FARAJA_SYSTEM_WALKTHROUGH_GUIDE.md');
+    link.setAttribute('download', 'FARAJA_MEYAR_SYSTEM_GUIDE_V5_0_35P.md');
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    setCopiedNotification('فایل کامل ۲۴ صفحه‌ای مارک‌داون (.md) با تمام پیام‌ها و جداول دانلود شد.');
+    setCopiedNotification('فایل کامل ۳۵ صفحه‌ای مارک‌داون (.md) با تمام پیام‌ها و جداول دانلود شد.');
     setTimeout(() => setCopiedNotification(null), 5000);
   };
 
@@ -171,14 +182,14 @@ export const SystemWalkthroughModal: React.FC<SystemWalkthroughModalProps> = ({
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-base sm:text-lg font-black text-white">
-                  سند راهنما و شناسنامه جامع ۲۴ صفحه‌ای سامانه معیار فراجا
+                  سند راهنما و شناسنامه جامع ۳۵ صفحه‌ای سامانه معیار فراجا
                 </h2>
                 <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">
-                  نسخه ۳.۲.۰ نهایی ستاد کل
+                  نسخه ۵.۰.۰ جامع (فرهنگ ۸ بخشی، منشور ۴۶ شغل، هادی، TFP و چاپ استاندارد)
                 </span>
               </div>
               <p className="text-xs text-slate-300 mt-0.5">
-                شامل کلیه ۲۴ صفحه اداری تفکیک‌شده در ۷ پیام مجزا برای هوش مصنوعی Gemini و چاپ مستقیم PDF
+                شامل کلیه ۳۵ صفحه اداری تفکیک‌شده در ۸ بسته پیام (به همراه منشور رفتاری ۴۶ شغل، ۴ گام فرهنگ‌سازی، دفترچه PDF فرهنگ، پیش‌نمایش چاپ و DSS)
               </p>
             </div>
           </div>
@@ -189,19 +200,19 @@ export const SystemWalkthroughModal: React.FC<SystemWalkthroughModalProps> = ({
               onClick={() => handlePrint('all')}
               disabled={isPrinting}
               className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white flex items-center gap-1.5 transition-all shadow-md cursor-pointer"
-              title="چاپ مستقیم و ذخیره PDF کل ۲۴ صفحه سند با صفحه‌بندی منظم"
+              title="چاپ مستقیم و ذخیره PDF کل ۳۵ صفحه سند با صفحه‌بندی منظم"
             >
               <Printer className="w-4 h-4" />
-              <span>{isPrinting ? 'در حال آماده‌سازی PDF...' : 'چاپ مستقیم / ذخیره PDF (کل ۲۴ صفحه)'}</span>
+              <span>{isPrinting ? 'در حال آماده‌سازی PDF...' : 'چاپ مستقیم / ذخیره PDF (کل ۳۵ صفحه)'}</span>
             </button>
 
             <button
               onClick={handleDownloadFullPrintableHtml}
               className="px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-700 hover:bg-teal-600 text-white flex items-center gap-1.5 transition-all shadow-md cursor-pointer"
-              title="دانلود فایل HTML/PDF مستقل شامل کل ۲۴ صفحه و کلیه فصول"
+              title="دانلود فایل HTML/PDF مستقل شامل کل ۳۵ صفحه و کلیه فصول"
             >
               <Download className="w-4 h-4" />
-              <span>دانلود کل ۲۴ صفحه (PDF / HTML)</span>
+              <span>دانلود کل ۳۵ صفحه (PDF / HTML)</span>
             </button>
 
             {activeChapter !== 'all' && activeChapter !== 'pages_plan' && activeChapter !== 'gemini_protocol' && (
@@ -218,7 +229,7 @@ export const SystemWalkthroughModal: React.FC<SystemWalkthroughModalProps> = ({
             <button
               onClick={handleCopyForGemini}
               className="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1.5 transition-all shadow-md cursor-pointer"
-              title="کپی مسترپرامپت و کل متن ۲۴ صفحه‌ای برای جمنای"
+              title="کپی مسترپرامپت و کل متن ۳۵ صفحه‌ای برای جمنای"
             >
               <Bot className="w-4 h-4" />
               <span>کپی مسترپرامپت جمنای</span>
@@ -227,7 +238,7 @@ export const SystemWalkthroughModal: React.FC<SystemWalkthroughModalProps> = ({
             <button
               onClick={handleDownloadMarkdown}
               className="p-2 rounded-xl text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors border border-slate-700 cursor-pointer"
-              title="دانلود فایل مارک‌داون (.md) کل ۲۴ صفحه"
+              title="دانلود فایل مارک‌داون (.md) کل ۳۵ صفحه"
             >
               <FileText className="w-4 h-4" />
             </button>
@@ -261,15 +272,16 @@ export const SystemWalkthroughModal: React.FC<SystemWalkthroughModalProps> = ({
         {/* Chapter Selection Bar (Screen Only) */}
         <div className="px-4 sm:px-6 py-2 bg-slate-100 border-b border-slate-200 flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0 print:hidden text-xs">
           {[
-            { id: 'all', label: 'نمای کامل سند (کل ۲۴ صفحه و چاپ PDF)', icon: FileText },
-            { id: 'pages_plan', label: 'طرح تفکیک ۲۴ صفحه', icon: ListOrdered },
+            { id: 'all', label: 'نمای کامل سند (کل ۳۵ صفحه و چاپ PDF)', icon: FileText },
+            { id: 'pages_plan', label: 'طرح تفکیک ۳۵ صفحه', icon: ListOrdered },
             { id: 'gemini_protocol', label: 'پروتکل پیام‌به‌پیام جمنای', icon: Bot },
-            { id: 'intro', label: '۱. معماری کلان (ص ۱-۲)', icon: Layers },
-            { id: 'employee', label: '۲. سطح پرسنل و کادر (ص ۳-۱۱)', icon: Users },
-            { id: 'evaluator', label: '۳. سطح ارزیاب شایستگی (ص ۱۲-۱۷)', icon: Award },
-            { id: 'manager', label: '۴. سطح فرماندهی (ص ۱۸-۲۰)', icon: Compass },
-            { id: 'gis', label: '۵. سامانه تحلیل جغرافیایی GIS (ص ۲۱-۲۲)', icon: MapPin },
-            { id: 'synergy', label: '۶. چرخه هم‌افزایی داده‌ها (ص ۲۳-۲۴)', icon: Sparkles },
+            { id: 'intro', label: '۱. معماری کلان (ص ۱-۳)', icon: Layers },
+            { id: 'employee', label: '۲. عملکرد، TFP، چاپ، حقوق و مسکن (ص ۴-۱۳)', icon: Users },
+            { id: 'culture', label: '۳. فرهنگ ۸ بخشی، هادی و منشور مشاغل (ص ۱۴-۲۱)', icon: Shield },
+            { id: 'evaluator', label: '۴. زنجیره شایستگی-KPI، EWS و گزینش (ص ۲۲-۲۶)', icon: Award },
+            { id: 'manager', label: '۵. فرماندهی ۳۶۰، مقایسه و DSS (ص ۲۷-۳۰)', icon: Compass },
+            { id: 'gis', label: '۶. آمایش جغرافیایی GIS (ص ۳۱-۳۲)', icon: MapPin },
+            { id: 'synergy', label: '۷. هم‌افزایی، امنیت، چاپ و ۱۴۱۰ (ص ۳۳-۳۵)', icon: Sparkles },
           ].map(tab => {
             const Icon = tab.icon;
             const isActive = activeChapter === tab.id;
@@ -304,18 +316,18 @@ export const SystemWalkthroughModal: React.FC<SystemWalkthroughModalProps> = ({
                   فرماندهی انتظامی جمهوری اسلامی ایران (فراجا)
                 </h1>
                 <p className="text-xs font-bold text-slate-700 mt-0.5">
-                  ستاد کل فراجا - معاونت نیروی انسانی | سامانه جامع «معیار»
+                  ستاد کل فراجا - معاونت نیروی انسانی و پلیس پیشگیری | سامانه جامع «معیار» و وب‌سرویس «هادی»
                 </p>
                 <p className="text-[11px] text-slate-500 font-mono mt-0.5">
-                  شماره سند: فراجا/معیار/۱۴۰۵/۳۲۰-ن | سطح دسترسی: سازمانی اداری | نسخه نهایی ۳.۲.۰ جامع
+                  شماره سند: فراجا/معیار/۱۴۰۵/۵۰۰-ن | سطح دسترسی: سازمانی اداری | نسخه نهایی ۵.۰.۰ جامع
                 </p>
               </div>
             </div>
 
             <div className="text-left text-xs text-slate-600 space-y-1">
-              <div>تاریخ صدور: <span className="font-bold font-mono">شهریور ۱۴۰۵</span></div>
-              <div>حجم سند: <span className="font-bold text-emerald-800">۲۴ صفحه رسمی مصوب</span></div>
-              <div>پوشش: <span className="font-bold">۳۱ استان و کلیه رسته‌ها</span></div>
+              <div>تاریخ به‌روزرسانی: <span className="font-bold font-mono">آبان ۱۴۰۵</span></div>
+              <div>حجم سند: <span className="font-bold text-emerald-800">۳۵ صفحه رسمی مصوب</span></div>
+              <div>پوشش: <span className="font-bold">۳۱ استان و کلیه کلانتری‌ها و رسته‌ها</span></div>
             </div>
           </div>
 
@@ -323,14 +335,14 @@ export const SystemWalkthroughModal: React.FC<SystemWalkthroughModalProps> = ({
           <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-start gap-3 print:hidden">
             <Bot className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
             <div className="text-xs text-indigo-950 leading-relaxed space-y-1">
-              <strong>راهنمای خروجی جامع و استفاده پیام‌به‌پیام در جمنای:</strong>
+              <strong>به‌روزرسانی جامع سند معیار (نسخه ۵.۰.۰ - راهنمای کامل ۳۵ صفحه‌ای کلیه ماژول‌ها و قابلیت‌های جدید):</strong>
               <p>
-                تمامی <strong>۲۴ صفحه اداری</strong> سند با متن کامل، آیین‌نامه‌ها، جداول ضرایب، فرمول‌های ریاضی و سناریوهای کاربری در این سند درج شده‌اند. با کلیک بر روی <strong>«چاپ مستقیم / ذخیره PDF (کل ۲۴ صفحه)»</strong> یا <strong>«دانلود کل ۲۴ صفحه (PDF / HTML)»</strong>، یک خروجی بدون نقص با استاندارد A4 دریافت خواهید کرد. همچنین فایل مارک‌داون را می‌توانید مستقیماً در جمنای آپلود نمایید.
+                تمامی <strong>۳۵ صفحه اداری</strong> سند با پوشش کامل <strong>ساختار ۸ بخشی فرهنگ سازمانی</strong>، <strong>۴ گام فرهنگ‌سازی (همراه با تعلیق موقت گام ۳)</strong>، <strong>منشور رفتاری فرهنگ شغلی برای ۴۶ شغل</strong>، <strong>دفترچه PDF جامع فرهنگ</strong>، <strong>پیش‌نمایش چاپ (Print Preview) و رفع تداخل RTL</strong>، <strong>هوش هیجانی پلیسی</strong>، <strong>مقایسه دو نیرو</strong> و <strong>معماری سامانه هادی، KPI و بهره‌وری TFP</strong> در این سند درج شده‌اند.
               </p>
             </div>
           </div>
 
-          {/* SECTION: 24 PAGES PLAN */}
+          {/* SECTION: 35 PAGES PLAN */}
           {(activeChapter === 'all' || activeChapter === 'pages_plan') && (
             <section className="space-y-4 pt-2 border-b border-slate-200 pb-6 avoid-break-inside">
               <div className="flex items-center gap-2">
@@ -338,11 +350,11 @@ export const SystemWalkthroughModal: React.FC<SystemWalkthroughModalProps> = ({
                   طرح
                 </span>
                 <h3 className="text-base font-black text-slate-900">
-                  جدول ساختار مستندات و تفکیک صفحات متنی (۲۴ صفحه اداری در ۷ بسته پیام)
+                  جدول ساختار مستندات و تفکیک صفحات متنی (۳۵ صفحه اداری در ۸ بسته پیام)
                 </h3>
               </div>
               <p className="text-xs text-slate-700">
-                جهت تولید دقیق و تضمین عدم قطع شدن پاسخ در هوش مصنوعی Gemini، محتوای سند در ۷ بخش متوالی طبق جدول زیر سازماندهی شده است:
+                جهت تولید دقیق و تضمین عدم قطع شدن پاسخ در هوش مصنوعی Gemini، محتوای سند در ۸ بخش متوالی طبق جدول زیر سازماندهی شده است:
               </p>
 
               <div className="overflow-x-auto">
@@ -374,8 +386,8 @@ export const SystemWalkthroughModal: React.FC<SystemWalkthroughModalProps> = ({
                       </tr>
                     ))}
                     <tr className="bg-slate-100 font-black text-slate-950">
-                      <td colSpan={2} className="p-2 border border-slate-300 text-center">مجموع حجم صفحات متنی مصوب سامانه معیار فراجا</td>
-                      <td className="p-2 border border-slate-300 font-bold text-emerald-900">۲۴ صفحه رسمی</td>
+                      <td colSpan={2} className="p-2 border border-slate-300 text-center">مجموع حجم صفحات متنی مصوب سامانه معیار فراجا (نسخه ۵.۰.۰)</td>
+                      <td className="p-2 border border-slate-300 font-bold text-emerald-900">۳۵ صفحه رسمی</td>
                       <td colSpan={2} className="p-2 border border-slate-300 text-slate-600">قابل چاپ یا دانلود یکپارچه</td>
                     </tr>
                   </tbody>
@@ -396,7 +408,7 @@ export const SystemWalkthroughModal: React.FC<SystemWalkthroughModalProps> = ({
                 </h3>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                این مسترپرامپت را در چت Gemini همراه با فایل متنی آپلود کنید تا هوش مصنوعی نقش مشاور ارشد تحول سرمایه انسانی فراجا را بر عهده بگیرد:
+                این مسترپرامپت را در چت Gemini همراه با فایل متنی آپلود کنید تا هوش مصنوعی نقش مشاور ارشد تحول سرمایه انسانی و مهندسی فرهنگ فراجا را بر عهده بگیرد:
               </p>
 
               <div className="relative p-4 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs leading-relaxed border border-slate-800">
@@ -474,7 +486,7 @@ export const SystemWalkthroughModal: React.FC<SystemWalkthroughModalProps> = ({
 
           {/* Footer Note (Print & Screen) */}
           <div className="pt-4 border-t border-slate-200 text-center text-xs text-slate-500">
-            سامانه جامع مدیریت عملکرد، شایستگی و آمایش سرزمینی سرمایه انسانی فراجا (معیار) | ستاد کل فراجا - تمامی حقوق محفوظ است.
+            سامانه جامع مدیریت عملکرد، شایستگی، بهره‌وری و فرهنگ سازمانی فراجا (معیار - نسخه ۵.۰.۰ | ۳۵ صفحه) | متصل به سامانه جامع هادی - ستاد کل فراجا
           </div>
 
         </div>

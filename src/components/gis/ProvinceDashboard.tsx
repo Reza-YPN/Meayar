@@ -45,47 +45,38 @@ export const ProvinceDashboard: React.FC<ProvinceDashboardProps> = ({
 
   return (
     <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
-      {/* Top Province Header Banner */}
-      <div className="bg-gradient-to-l from-slate-900 via-indigo-950 to-slate-900 text-white p-6 relative">
+      {/* Top Province Header */}
+      <div className="bg-white border-b border-slate-200/90 p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-indigo-600/30 border border-indigo-500/40 flex items-center justify-center text-white shadow-inner">
-              <Shield className="w-7 h-7 text-indigo-300" />
+            <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-center shrink-0">
+              <Shield className="w-6 h-6 text-emerald-700" />
             </div>
             <div>
-              <div className="flex items-center gap-2.5">
-                <h2 className="text-2xl font-black tracking-tight text-white">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-xl font-black tracking-tight text-slate-900">
                   فرماندهی انتظامی {province.persianName}
                 </h2>
-                <span className={`text-xs px-2.5 py-1 rounded-full font-bold border ${
-                  province.operationalTier.includes('رده الف')
-                    ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
-                    : province.operationalTier.includes('رده ب')
-                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                    : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                }`}>
-                  {province.operationalTier}
-                </span>
-                <span className="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-                  ضریب سختی: {province.hardshipCoefficient.toFixed(2)}
+                <span className="text-xs font-bold text-slate-500">
+                  · {province.operationalTier} · ضریب سختی <span className="font-mono tabular-nums text-slate-800">{province.hardshipCoefficient.toFixed(2)}</span>
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 text-xs text-slate-300 mt-2">
-                <span>مرکز استان: <strong className="text-white">{province.centerCity}</strong></span>
-                <span>•</span>
-                <span>حوزه سرزمینی: <strong className="text-white">{province.region}</strong></span>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-1.5">
+                <span>مرکز استان: <strong className="text-slate-800">{province.centerCity}</strong></span>
+                <span>·</span>
+                <span>حوزه سرزمینی: <strong className="text-slate-800">{province.region}</strong></span>
                 {province.borderLengthKm > 0 && (
                   <>
-                    <span>•</span>
-                    <span className="text-amber-300 font-medium">طول نوار مرزی: {province.borderLengthKm.toLocaleString('fa-IR')} کیلومتر</span>
+                    <span>·</span>
+                    <span className="text-amber-700 font-semibold">طول نوار مرزی: <span className="font-mono tabular-nums">{province.borderLengthKm.toLocaleString('fa-IR')}</span> کیلومتر</span>
                   </>
                 )}
-                <span>•</span>
-                <span>وضعیت تراز انسانی: 
+                <span>·</span>
+                <span>تراز انسانی: 
                   <strong className={`mr-1 ${
-                    province.personnel.balanceStatus === 'کمبود بحرانی' ? 'text-rose-400' :
-                    province.personnel.balanceStatus === 'کمبود متوسط' ? 'text-amber-300' : 'text-emerald-400'
+                    province.personnel.balanceStatus === 'کمبود بحرانی' ? 'text-rose-600' :
+                    province.personnel.balanceStatus === 'کمبود متوسط' ? 'text-amber-600' : 'text-emerald-700'
                   }`}>
                     {province.personnel.balanceStatus}
                   </strong>
@@ -99,7 +90,7 @@ export const ProvinceDashboard: React.FC<ProvinceDashboardProps> = ({
             {onCompareWithOthers && (
               <button
                 onClick={() => onCompareWithOthers(province)}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600/60 hover:bg-indigo-600 text-white border border-indigo-400/40 transition-all flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-all flex items-center gap-1.5 cursor-pointer"
               >
                 <Scale className="w-4 h-4" />
                 مقایسه با سایر استان‌ها
@@ -107,24 +98,24 @@ export const ProvinceDashboard: React.FC<ProvinceDashboardProps> = ({
             )}
             <button
               onClick={handlePrintDossier}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition-all flex items-center gap-1.5 cursor-pointer"
             >
-              <Printer className="w-4 h-4" />
+              <Printer className="w-4 h-4 text-slate-500" />
               چاپ شناسنامه آمایشی
             </button>
           </div>
         </div>
 
         {exportNotice && (
-          <div className="mt-3 p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+          <div className="mt-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
             {exportNotice}
           </div>
         )}
       </div>
 
       {/* Navigation Sub-tabs */}
-      <div className="bg-slate-50 border-b border-slate-200 px-6 flex items-center gap-2 overflow-x-auto">
+      <div className="bg-slate-50/70 border-b border-slate-200 px-6 flex items-center gap-2 overflow-x-auto">
         {[
           { id: 'overview', label: 'نمای کلی و داشبورد کلان', icon: Activity },
           { id: 'personnel', label: 'سرمایه انسانی و چارت', icon: Users },
@@ -140,13 +131,13 @@ export const ProvinceDashboard: React.FC<ProvinceDashboardProps> = ({
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`py-3 px-3.5 text-xs font-bold transition-all border-b-2 whitespace-nowrap flex items-center gap-2 ${
+              className={`py-3 px-3.5 text-xs font-bold transition-all border-b-2 whitespace-nowrap flex items-center gap-2 cursor-pointer ${
                 isActive
-                  ? 'border-indigo-600 text-indigo-600 bg-white'
+                  ? 'border-emerald-600 text-emerald-700 bg-white'
                   : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
               }`}
             >
-              <Icon className={`w-4 h-4 ${isActive ? 'text-indigo-600' : 'text-slate-400'}`} />
+              <Icon className={`w-4 h-4 ${isActive ? 'text-emerald-600' : 'text-slate-400'}`} />
               {tab.label}
             </button>
           );
@@ -278,16 +269,16 @@ export const ProvinceDashboard: React.FC<ProvinceDashboardProps> = ({
             </div>
 
             {/* Strategic Directive Box */}
-            <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200/80">
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/90">
               <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
                   <FileText className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm text-indigo-950">
+                  <h4 className="font-bold text-sm text-slate-900">
                     تدابیر ستاد کل و جمع‌بندی راهبردی فرماندهی انتظامی استان:
                   </h4>
-                  <p className="text-xs text-indigo-900/90 mt-1.5 leading-relaxed">
+                  <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
                     {province.strategicNotes}
                   </p>
                 </div>

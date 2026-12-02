@@ -249,45 +249,47 @@ export function EvaluatorCompetencyMatrixTab() {
   return (
     <div className="space-y-6" dir="rtl">
       
-      {/* Top Banner: Real-time Synchronized Evaluator Workspace */}
-      <div className="bg-slate-900 text-white rounded-3xl p-5 md:p-6 border border-slate-800 shadow-md">
+      {/* Top Bar: Real-time Synchronized Evaluator Workspace */}
+      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-emerald-400 text-xs font-black mb-1">
-              <Radio className="w-4 h-4 text-emerald-400 animate-pulse" />
-              <span>ماتریس شایستگی و ارزیابی برخط فراجا (پنل ارزیاب و مدیر ارشد سیستم)</span>
-            </div>
-            <h2 className="text-base md:text-lg font-black text-white">
-              ماتریس پویای سطوح تسلط مهارتی (مقدماتی تا خبرگی) و سطوح اثرگذاری (درون‌داد تا پیامد)
+            <span className="text-xs font-bold text-emerald-700 block mb-0.5">
+              ماتریس ارزیابی برخط (ارزیاب / مدیر)
+            </span>
+            <h2 className="text-base font-black text-slate-900">
+              ماتریس سطوح تسلط مهارتی و سطوح اثرگذاری
             </h2>
-            <p className="text-xs text-slate-300 mt-1 font-medium max-w-3xl leading-relaxed">
-              پرسنل مورد نظر را انتخاب نمایید تا شرح شغل‌های اختصاص‌یافته، شناسنامه شایستگی و سلول‌های ماتریس بارگذاری شوند. هرگونه ویرایش امتیاز به صورت آنی در پیشخوان کارمند ذخیره و اعمال می‌گردد.
+            <p className="text-xs text-slate-500 mt-0.5">
+              با انتخاب پرسنل و ویرایش نمره، کارنامه فرد بلافاصله به‌روزرسانی می‌شود.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <button
+              type="button"
               onClick={handleExportExcel}
-              className="bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-bold px-3.5 py-2.5 rounded-xl border border-slate-700 flex items-center gap-2 transition"
+              className="bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-200 flex items-center gap-1.5 transition cursor-pointer"
             >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
-              خروجی اکسل ماتریس
+              <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+              <span>اکسل</span>
             </button>
 
             <button
+              type="button"
               onClick={handlePrintPDF}
-              className="bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-bold px-3.5 py-2.5 rounded-xl border border-slate-700 flex items-center gap-2 transition"
+              className="bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-200 flex items-center gap-1.5 transition cursor-pointer"
             >
-              <Printer className="w-4 h-4 text-sky-400" />
-              چاپ گزارش رسمی (PDF)
+              <Printer className="w-4 h-4 text-slate-600" />
+              <span>چاپ PDF</span>
             </button>
 
             <button
+              type="button"
               onClick={handleSaveAll}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black px-4 py-2.5 rounded-xl flex items-center gap-2 transition shadow-sm"
+              className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 transition cursor-pointer"
             >
               <Save className="w-4 h-4" />
-              ثبت و همگام‌سازی نهایی
+              <span>ثبت نهایی</span>
             </button>
           </div>
         </div>
@@ -375,49 +377,47 @@ export function EvaluatorCompetencyMatrixTab() {
             </div>
 
             {/* Direct Commander / Evaluator Control Bar for this Personnel */}
-            <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white p-3.5 rounded-2xl border border-slate-700 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-indigo-500/30 border border-indigo-400/40 flex items-center justify-center text-indigo-300 font-bold">
-                  <Shield className="w-4 h-4 text-amber-400" />
-                </div>
+                <Shield className="w-4 h-4 text-emerald-600 shrink-0" />
                 <div>
-                  <span className="text-xs font-black text-white flex items-center gap-2">
-                    اقدامات مدیریتی و فرماندهی مستقیم:
+                  <span className="text-xs font-black text-slate-900 flex items-center gap-2">
+                    اقدامات فرماندهی:
                     {employeeActions.length > 0 && (
-                      <span className="bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[10px] font-extrabold px-2 py-0.5 rounded-md">
-                        {employeeActions.length} اقدام فعال
+                      <span className="text-[11px] font-bold text-amber-700">
+                        ({employeeActions.length} اقدام فعال)
                       </span>
                     )}
-                  </span>
-                  <span className="text-[10px] text-slate-300 block">
-                    اعمال فوری تشویقات (مرخصی/پاداش)، تنبیهات (اضافه کار/توبیخ) و ارجاع به آموزش
                   </span>
                 </div>
               </div>
 
               <div className="flex items-center gap-2 flex-wrap">
                 <button
+                  type="button"
                   onClick={() => openActionModal('reward')}
-                  className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 transition shadow-xs"
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition cursor-pointer"
                 >
-                  <Award className="w-3.5 h-3.5 text-emerald-200" />
-                  <span>ثبت تشویق پرسنل (مرخصی / پاداش)</span>
+                  <Award className="w-3.5 h-3.5" />
+                  <span>ثبت تشویق</span>
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => openActionModal('penalty')}
-                  className="bg-rose-600 hover:bg-rose-500 text-white text-xs font-black px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 transition shadow-xs"
+                  className="bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition cursor-pointer"
                 >
-                  <ShieldAlert className="w-3.5 h-3.5 text-rose-200" />
-                  <span>ثبت تنبیه (اضافه‌کار اجباری)</span>
+                  <ShieldAlert className="w-3.5 h-3.5" />
+                  <span>ثبت تنبیه</span>
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => openActionModal('training')}
-                  className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 transition shadow-xs"
+                  className="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition cursor-pointer"
                 >
-                  <GraduationCap className="w-3.5 h-3.5 text-indigo-200" />
-                  <span>ارجاع به آموزش تخصصی</span>
+                  <GraduationCap className="w-3.5 h-3.5" />
+                  <span>ارجاع به آموزش</span>
                 </button>
               </div>
             </div>
@@ -503,13 +503,13 @@ export function EvaluatorCompetencyMatrixTab() {
         <table className="w-full border-collapse text-right min-w-[1100px]">
           <thead>
             <tr>
-              <th className="p-3.5 bg-slate-900 text-white font-black text-xs border-b border-l border-slate-800 w-[180px] sticky right-0 z-10">
+              <th className="p-3.5 bg-slate-50 text-slate-800 font-black text-xs border-b border-l border-slate-200 w-[180px] sticky right-0 z-10">
                 سطوح تسلط شایستگی
               </th>
               {IMPACT_COLUMNS.map(col => (
-                <th key={col.id} className={`p-3.5 ${col.headerBg} font-black text-xs border-b border-l border-slate-800 text-center`}>
+                <th key={col.id} className="p-3.5 bg-slate-50 text-slate-800 font-black text-xs border-b border-l border-slate-200 text-center">
                   <div>{col.label}</div>
-                  <div className="text-[10px] font-normal opacity-80 mt-0.5">{col.short}</div>
+                  <div className="text-[10px] font-normal text-slate-500 mt-0.5">{col.short}</div>
                 </th>
               ))}
             </tr>

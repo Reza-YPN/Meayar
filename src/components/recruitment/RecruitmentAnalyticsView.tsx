@@ -56,7 +56,7 @@ export function RecruitmentAnalyticsView({ candidates }: RecruitmentAnalyticsVie
     درصد: m.percentage
   }));
 
-  const COLORS = ['#dc2626', '#ea580c', '#d97706', '#2563eb', '#64748b'];
+  const COLORS = ['#059669', '#475569', '#d97706', '#e11d48', '#64748b'];
 
   return (
     <div className="space-y-6" dir="rtl">
@@ -131,13 +131,14 @@ export function RecruitmentAnalyticsView({ candidates }: RecruitmentAnalyticsVie
                 <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#64748b' }} interval={0} angle={-15} textAnchor="end" />
                 <YAxis tick={{ fontSize: 11, fill: '#64748b' }} />
                 <Tooltip 
+                  cursor={{ fill: '#f8fafc' }}
                   formatter={(value: any) => [`${Number(value).toLocaleString('fa-IR')} نفر`, 'تعداد داوطلب']}
-                  labelStyle={{ fontWeight: 'bold', color: '#1e293b' }}
-                  contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0' }}
+                  labelStyle={{ fontWeight: 'bold', color: '#0f172a' }}
+                  contentStyle={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', direction: 'rtl', textAlign: 'right' }}
                 />
-                <Bar dataKey="count" fill="#3730a3" radius={[8, 8, 0, 0]}>
+                <Bar dataKey="count" fill="#475569" radius={[8, 8, 0, 0]}>
                   {funnelChartData.map((_, index) => (
-                    <Cell key={`cell-${index}`} fill={index === 0 ? '#312e81' : index === 6 ? '#059669' : '#4338ca'} />
+                    <Cell key={`cell-${index}`} fill={index === 6 ? '#059669' : index === 0 ? '#334155' : '#64748b'} />
                   ))}
                 </Bar>
               </BarChart>
@@ -165,12 +166,13 @@ export function RecruitmentAnalyticsView({ candidates }: RecruitmentAnalyticsVie
                 <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#64748b' }} />
                 <YAxis tick={{ fontSize: 11, fill: '#64748b' }} />
                 <Tooltip 
+                  cursor={{ fill: '#f8fafc' }}
                   formatter={(value: any, name: any) => [`${value} نفر`, name === 'ظرفیت_ابلاغی' ? 'ظرفیت ابلاغی' : 'جذب‌شده']}
-                  contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0' }}
+                  contentStyle={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', direction: 'rtl', textAlign: 'right' }}
                 />
                 <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }} />
                 <Bar dataKey="ظرفیت_ابلاغی" fill="#94a3b8" radius={[6, 6, 0, 0]} name="ظرفیت ابلاغی ستاد کل" />
-                <Bar dataKey="جذب_شده" fill="#2563eb" radius={[6, 6, 0, 0]} name="گزینش‌شده قطعی" />
+                <Bar dataKey="جذب_شده" fill="#059669" radius={[6, 6, 0, 0]} name="گزینش‌شده قطعی" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -211,7 +213,7 @@ export function RecruitmentAnalyticsView({ candidates }: RecruitmentAnalyticsVie
                 </Pie>
                 <Tooltip 
                   formatter={(val: any) => [`${val}٪`, 'درصد فراوانی']}
-                  contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0' }}
+                  contentStyle={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', direction: 'rtl', textAlign: 'right' }}
                 />
                 <Legend wrapperStyle={{ fontSize: '10px' }} />
               </PieChart>
@@ -220,38 +222,37 @@ export function RecruitmentAnalyticsView({ candidates }: RecruitmentAnalyticsVie
         </div>
 
         {/* Managerial Policy Directive Card */}
-        <div className="bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-6 rounded-3xl shadow-xs space-y-4 flex flex-col justify-between">
+        <div className="bg-white text-slate-900 p-6 rounded-2xl border border-slate-200/90 space-y-4 flex flex-col justify-between">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-              <span className="text-xs font-black text-emerald-300">دستورالعمل نظارتی فرماندهی جذب و گزینش فراجا</span>
+              <span className="text-xs font-bold text-emerald-700">دستورالعمل نظارتی فرماندهی جذب و گزینش فراجا</span>
             </div>
-            <h3 className="text-base font-black leading-snug">
+            <h3 className="text-base font-black leading-snug text-slate-900">
               سیاست‌های ۵ گانه مصوب هیئت رئیسه در فرآیند استخدام سال ۱۴۰۴
             </h3>
-            <p className="text-xs text-slate-300 leading-relaxed">
+            <p className="text-xs text-slate-500 leading-relaxed">
               جهت پیشگیری از ترک خدمت در سال‌های اولیه و ارتقای شایسته‌سالاری، اصول زیر باید در ارزیابی تمامی داوطلبان رعایت شود:
             </p>
           </div>
 
           <div className="space-y-2.5 text-xs">
-            <div className="bg-white/10 p-3 rounded-2xl flex items-start gap-2.5 border border-white/10">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-              <span><strong>بومی‌گزینی هدفمند:</strong> حداقل ۶۵٪ داوطلبان مرزبانی و یگان‌های عملیاتی باید از میان متولدین استان‌های مقصد پذیرش شوند.</span>
+            <div className="bg-slate-50 p-3 rounded-xl flex items-start gap-2.5 border border-slate-200/80 text-slate-700">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              <span><strong className="text-slate-900">بومی‌گزینی هدفمند:</strong> حداقل ۶۵٪ داوطلبان مرزبانی و یگان‌های عملیاتی باید از میان متولدین استان‌های مقصد پذیرش شوند.</span>
             </div>
-            <div className="bg-white/10 p-3 rounded-2xl flex items-start gap-2.5 border border-white/10">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-              <span><strong>سخت‌گیری سلامت روان:</strong> آزمون MMPI و مصاحبه بالینی روانشناسی برای یگان ویژه و مرزبانی غیرقابل اغماض است.</span>
+            <div className="bg-slate-50 p-3 rounded-xl flex items-start gap-2.5 border border-slate-200/80 text-slate-700">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              <span><strong className="text-slate-900">سخت‌گیری سلامت روان:</strong> آزمون MMPI و مصاحبه بالینی روانشناسی برای یگان ویژه و مرزبانی غیرقابل اغماض است.</span>
             </div>
-            <div className="bg-white/10 p-3 rounded-2xl flex items-start gap-2.5 border border-white/10">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-              <span><strong>تسهیلات نخبگان و حافظان قرآن:</strong> برخورداری از ۱۰٪ امتیاز تشویقی در تراز علمی و آزمون آمادگی جسمانی.</span>
+            <div className="bg-slate-50 p-3 rounded-xl flex items-start gap-2.5 border border-slate-200/80 text-slate-700">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              <span><strong className="text-slate-900">تسهیلات نخبگان و حافظان قرآن:</strong> برخورداری از ۱۰٪ امتیاز تشویقی در تراز علمی و آزمون آمادگی جسمانی.</span>
             </div>
           </div>
 
-          <div className="pt-2 text-[11px] text-slate-400 flex items-center justify-between border-t border-white/10">
+          <div className="pt-3 text-[11px] text-slate-500 flex items-center justify-between border-t border-slate-100">
             <span>مرکز گزینش و استخدام معاونت نیروی انسانی فراجا</span>
-            <span className="font-mono text-emerald-400">سند محرمانه گزینش</span>
+            <span className="font-mono text-emerald-700 font-semibold">سند رسمی گزینش</span>
           </div>
         </div>
       </div>

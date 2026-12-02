@@ -123,44 +123,39 @@ export function CareerSmartRecommendations() {
 
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden text-right" dir="rtl">
-      {/* Header Banner */}
-      <div className="bg-gradient-to-r from-indigo-900 via-slate-900 to-indigo-950 text-white p-6 relative">
+      {/* Header */}
+      <div className="bg-white border-b border-slate-200/90 p-6">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <span className="bg-amber-400/20 text-amber-300 border border-amber-400/30 text-[10px] font-black px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                موتور هوشمند پیشنهاد مهارت و شایستگی (AI Career Engine)
-              </span>
-              <span className="text-xs text-slate-300 font-bold">
-                تحلیلگر پرونده ستوان‌دوم محمدرضا یزدان‌پناه
-              </span>
+            <div className="flex items-center gap-2 text-xs text-slate-500 font-bold">
+              <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
+              <span>موتور هوشمند پیشنهاد مهارت و شایستگی · تحلیلگر پرونده ستوان‌دوم محمدرضا یزدان‌پناه</span>
             </div>
-            <h3 className="text-lg md:text-xl font-black text-white flex items-center gap-2">
-              <Lightbulb className="w-6 h-6 text-amber-400" />
+            <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
+              <Lightbulb className="w-5 h-5 text-amber-600" />
               پیشنهادهای هوشمند جهت ارتقا به پست «سرتیم گشت موتوری واکنش سریع ۱۱۰»
             </h3>
-            <p className="text-xs text-slate-300 max-w-3xl leading-relaxed">
+            <p className="text-xs text-slate-500 max-w-3xl leading-relaxed">
               سیستم با بررسی نمرات ماتریس شایستگی فعلی (نمره ۹۳.۵٪) و ملزومات پست هدف، شکاف‌های یادگیری کلیدی را استخراج کرده و دوره‌های مهارتی اولویت‌دار را پیشنهاد داده است.
             </p>
           </div>
 
-          <div className="bg-white/10 backdrop-blur-md border border-white/10 px-4 py-3 rounded-2xl text-center shrink-0">
-            <span className="text-[10px] text-amber-300 block font-bold">شکاف مهارتی باقی‌مانده:</span>
-            <span className="text-2xl font-black text-white font-mono">۶٪</span>
-            <span className="text-[10px] text-slate-300 block mt-0.5">تا آمادگی ۱۰۰٪ سرتیمی</span>
+          <div className="bg-slate-50 border border-slate-200 px-4 py-3 rounded-xl text-center shrink-0">
+            <span className="text-[10px] text-slate-500 block font-bold">شکاف مهارتی باقی‌مانده:</span>
+            <span className="text-2xl font-black text-emerald-700 font-mono tabular-nums">۶٪</span>
+            <span className="text-[10px] text-slate-500 block mt-0.5">تا آمادگی ۱۰۰٪ سرتیمی</span>
           </div>
         </div>
       </div>
 
       {/* Filter and Stats Bar */}
-      <div className="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="p-4 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2">
           <span className="font-black text-slate-700">فیلتر اولویت:</span>
           <button
             onClick={() => setActiveTab("all")}
-            className={`px-3 py-1.5 rounded-lg font-bold transition ${
-              activeTab === "all" ? "bg-indigo-700 text-white" : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+            className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
+              activeTab === "all" ? "bg-emerald-600 text-white" : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
             }`}
           >
             همه مهارت‌ها ({SMART_RECOMMENDATIONS.length})
@@ -271,7 +266,7 @@ export function CareerSmartRecommendations() {
                 ) : (
                   <button
                     onClick={() => handleEnroll(item.id, item.learningCourse.title)}
-                    className="w-full bg-indigo-700 hover:bg-indigo-800 active:scale-[0.98] text-white text-xs font-black py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-sm"
+                    className="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-black py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <BookOpen className="w-4 h-4" />
                     <span>ثبت‌نام در دوره و افزودن به برنامه ارتقا (IDP)</span>

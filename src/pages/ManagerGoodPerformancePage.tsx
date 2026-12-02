@@ -1,6 +1,7 @@
-import { useState } from "react";
-import { Search, Filter, Gift, Users, Award, TrendingUp, TrendingDown } from "lucide-react";
+import { useState, useRef, useMemo } from "react";
+import { Search, TrendingUp, TrendingDown, ChevronDown, ChevronUp } from "lucide-react";
 import { RewardModal } from "../components/RewardModal";
+import { PerformancePrintPreviewModal, PrintPreviewButton } from "../components/performance/PerformancePrintPreviewModal";
 
 const MOCK_EMPLOYEES = [
   { id: "150025896", name: "بهار رستمی", role: "کارشناس رتبه یک", unit: "فاتب", score: 125, change: "+50%", performance: "خیلی خوب", previous: "خیلی خوب" },
@@ -17,8 +18,20 @@ const MOCK_EMPLOYEES = [
 
 export function ManagerGoodPerformancePage() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [unitFilter, setUnitFilter] = useState("all");
+  const [expandedId, setExpandedId] = useState<string | null>(MOCK_EMPLOYEES[0].id);
   const [selectedEmployee, setSelectedEmployee] = useState<any>(null);
   const [isRewardModalOpen, setIsRewardModalOpen] = useState(false);
+  const printableRef = useRef<HTMLDivElement>(null);
+  const [isPrintPreviewOpen, setIsPrintPreviewOpen] = useState(false);
+
+  const filtered = useMemo(() => {
+    return MOCK_EMPLOYEES.filter((e) => {
+      const matchSearch = e.name.includes(searchQuery) || e.id.includes(searchQuery) || e.role.includes(searchQuery);
+      const matchUnit = unitFilter === "all" || e.unit === unitFilter;
+      return matchSearch && matchUnit;
+    });
+  }, [searchQuery, unitFilter]);
 
   const handleReward = (employee: any) => {
     setSelectedEmployee(employee);
@@ -26,156 +39,130 @@ export function ManagerGoodPerformancePage() {
   };
 
   return (
-    <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div ref={printableRef} dir="rtl" className="max-w-6xl mx-auto py-2 sm:py-4 space-y-5 text-right animate-in fade-in duration-200">
+      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-black text-slate-800">نیروها با عملکرد خوب</h2>
-          <p className="text-sm text-slate-500 mt-1">مشاهده و تخصیص پاداش به نیروهای برتر</p>
+          <h2 className="text-base sm:text-lg font-bold text-slate-900">نیروها با عملکرد خوب و خیلی خوب</h2>
+          <p className="text-xs text-slate-500 mt-0.5">بیش از ۶۲٪ از نیروها (۳۰ نفر) موفق به کسب رتبه خوب و خیلی خوب شده‌اند</p>
+        </div>
+        <div className="print:hidden">
+          <PrintPreviewButton onClick={() => setIsPrintPreviewOpen(true)} />
         </div>
       </div>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium text-slate-500">کل نیروها</p>
-            <p className="text-3xl font-black text-slate-800 mt-1">۴۸</p>
-          </div>
-          <div className="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center">
-            <Users className="w-6 h-6" />
-          </div>
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-1">
+          <span className="text-xs text-slate-500 block">کل نیروها</span>
+          <span className="text-2xl font-bold font-mono tabular-nums text-slate-900 block">۴۸</span>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium text-slate-500">نیروها با عملکرد خوب و خیلی خوب</p>
-            <p className="text-3xl font-black text-slate-800 mt-1">۳۰</p>
-          </div>
-          <div className="w-12 h-12 bg-indigo-600 text-white rounded-full flex items-center justify-center">
-            <Award className="w-6 h-6" />
-          </div>
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-1">
+          <span className="text-xs text-slate-500 block">عملکرد خوب و خیلی خوب</span>
+          <span className="text-2xl font-bold font-mono tabular-nums text-emerald-700 block">۳۰</span>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium text-slate-500">پاداش‌های اعطا شده</p>
-            <p className="text-3xl font-black text-slate-800 mt-1">۱۲</p>
-          </div>
-          <div className="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center">
-            <Gift className="w-6 h-6" />
-          </div>
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-1">
+          <span className="text-xs text-slate-500 block">پاداش‌های اعطاشده</span>
+          <span className="text-2xl font-bold font-mono tabular-nums text-slate-900 block">۱۲</span>
         </div>
       </div>
 
-      {/* Insight */}
-      <div className="bg-blue-50 border border-blue-100 rounded-2xl p-4">
-        <h4 className="font-bold text-blue-900 mb-1">تحلیل عملکرد نیروها با عملکرد خیلی خوب و خوب</h4>
-        <p className="text-sm text-blue-800 leading-relaxed">
-          با بررسی نتایج این فصل، مشاهده می‌شود که بیش از ۶۲٪ از نیروها (۳۰ نفر) موفق به کسب رتبه «خوب» و «خیلی خوب» شده‌اند که نشان‌دهنده توانمندی بالای تیم در اجرای ماموریت‌هاست. همچنین، میانگین نمره عملکرد کل تیم ۹۵ (سطح خوب) ثبت شده است.
-        </p>
-      </div>
+      {/* Collapsible Personnel List */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
+        <div className="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 className="font-bold text-slate-900 text-sm">فهرست نیروهای برتر ({filtered.length} نفر)</h3>
 
-      {/* Filters and Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-        <div className="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center">
-              <Award className="w-4 h-4" />
-            </div>
-            <h3 className="font-bold text-slate-800">لیست نیروها با عملکرد خوب و خیلی خوب</h3>
-          </div>
-          
-          <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
-            <div className="relative max-w-xs w-full">
-              <Search className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="جستجو..."
+                placeholder="جستجوی نام یا کد..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-3 pr-9 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all"
+                className="pl-3 pr-8 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-emerald-600"
               />
             </div>
-            <button className="flex items-center justify-center gap-2 px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-sm font-medium hover:bg-slate-200 transition-colors w-full sm:w-auto">
-              <Filter className="w-4 h-4" />
-              <span>فیلتر</span>
-            </button>
+
+            <select
+              value={unitFilter}
+              onChange={(e) => setUnitFilter(e.target.value)}
+              className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-800 focus:outline-none cursor-pointer"
+            >
+              <option value="all">همه واحدها</option>
+              <option value="فاتب">فاتب</option>
+              <option value="فاوا">فاوا</option>
+            </select>
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm text-right">
-            <thead className="bg-slate-50 text-slate-500 font-medium border-b border-slate-200">
-              <tr>
-                <th className="px-4 py-3">کد کارکنان</th>
-                <th className="px-4 py-3">نام و نام خانوادگی</th>
-                <th className="px-4 py-3">سمت</th>
-                <th className="px-4 py-3">واحد نیروی انسانی</th>
-                <th className="px-4 py-3">نمره</th>
-                <th className="px-4 py-3">نتیجه فصل قبل</th>
-                <th className="px-4 py-3">عملکرد</th>
-                <th className="px-4 py-3 text-center">عملیات</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              {MOCK_EMPLOYEES.map((emp) => (
-                <tr key={emp.id} className="hover:bg-slate-50 transition-colors">
-                  <td className="px-4 py-3 font-mono text-slate-700">{emp.id}</td>
-                  <td className="px-4 py-3 font-semibold text-slate-800">{emp.name}</td>
-                  <td className="px-4 py-3 text-slate-600">{emp.role}</td>
-                  <td className="px-4 py-3 text-slate-600">{emp.unit}</td>
-                  <td className="px-4 py-3 font-bold text-slate-800">
-                    <div className="bg-green-100 text-green-700 py-1 px-3 rounded text-center inline-block min-w-[3rem]">
-                      {emp.score}
+        <div className="divide-y divide-slate-100">
+          {filtered.map((emp) => {
+            const isOpen = expandedId === emp.id;
+            return (
+              <div key={emp.id}>
+                <button
+                  type="button"
+                  onClick={() => setExpandedId(isOpen ? null : emp.id)}
+                  className="w-full p-4 flex items-center justify-between gap-4 text-right hover:bg-slate-50/70 transition cursor-pointer"
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs sm:text-sm font-bold text-slate-900">{emp.name}</div>
+                    <div className="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
+                      <span>{emp.role}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{emp.unit}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="text-emerald-700 font-semibold">{emp.performance}</span>
                     </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className={`flex items-center gap-1 font-medium ${emp.change.startsWith('+') ? 'text-emerald-600' : emp.change.startsWith('-') ? 'text-red-500' : 'text-slate-500'}`}>
-                      {emp.change.startsWith('+') ? <TrendingUp className="w-3.5 h-3.5" /> : emp.change.startsWith('-') ? <TrendingDown className="w-3.5 h-3.5" /> : null}
-                      <span dir="ltr">{emp.change}</span>
+                  </div>
+
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span className="font-mono tabular-nums text-sm font-bold text-slate-900">{emp.score}</span>
+                    {isOpen ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                  </div>
+                </button>
+
+                {isOpen && (
+                  <div className="border-t border-slate-100 bg-slate-50/40 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div className="flex items-center gap-4 text-slate-600">
+                      <span>کد کارکنان: <strong className="font-mono text-slate-800">{emp.id}</strong></span>
+                      <span className="inline-flex items-center gap-1">
+                        تغییر فصل قبل:
+                        <strong className={emp.change.startsWith('+') ? 'text-emerald-700' : emp.change.startsWith('-') ? 'text-rose-600' : 'text-slate-600'} dir="ltr">
+                          {emp.change.startsWith('+') && <TrendingUp className="w-3 h-3 inline ml-0.5" />}
+                          {emp.change.startsWith('-') && <TrendingDown className="w-3 h-3 inline ml-0.5" />}
+                          {emp.change}
+                        </strong>
+                      </span>
                     </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className="px-2.5 py-1 bg-green-500 text-white rounded text-xs font-bold">
-                      {emp.performance}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-center">
-                    <div className="flex justify-center gap-2">
-                      <button className="px-3 py-1.5 bg-indigo-50 text-indigo-600 rounded hover:bg-indigo-100 transition-colors text-xs font-bold whitespace-nowrap">
-                        مشاهده کارنامه عملکردی
-                      </button>
-                      <button 
-                        onClick={() => handleReward(emp)}
-                        className="px-3 py-1.5 bg-white border border-indigo-200 text-indigo-700 rounded hover:bg-indigo-50 transition-colors text-xs font-bold whitespace-nowrap"
-                      >
-                        ثبت پاداش
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        
-        {/* Pagination placeholder */}
-        <div className="p-4 border-t border-slate-200 flex items-center justify-between text-sm text-slate-500">
-          <div>نمایش ۱ تا ۱۰ از ۴۸</div>
-          <div className="flex items-center gap-1">
-            <button className="px-3 py-1 border border-slate-200 rounded hover:bg-slate-50">&lt;</button>
-            <button className="px-3 py-1 bg-indigo-600 text-white rounded">۱</button>
-            <button className="px-3 py-1 border border-slate-200 rounded hover:bg-slate-50">۲</button>
-            <button className="px-3 py-1 border border-slate-200 rounded hover:bg-slate-50">۳</button>
-            <span>...</span>
-            <button className="px-3 py-1 border border-slate-200 rounded hover:bg-slate-50">۵</button>
-            <button className="px-3 py-1 border border-slate-200 rounded hover:bg-slate-50">&gt;</button>
-          </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleReward(emp)}
+                      className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition cursor-pointer"
+                    >
+                      ثبت پاداش و تشویق
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      <RewardModal 
-        isOpen={isRewardModalOpen} 
+      <RewardModal
+        isOpen={isRewardModalOpen}
         onClose={() => setIsRewardModalOpen(false)}
         employee={selectedEmployee}
+      />
+
+      <PerformancePrintPreviewModal
+        isOpen={isPrintPreviewOpen}
+        onClose={() => setIsPrintPreviewOpen(false)}
+        sourceRef={printableRef}
+        title="گزارش نیروهای برتر با عملکرد خوب و خیلی خوب"
+        subtitle="فهرست کارنامه نیروهای منتخب و سوابق پاداش فصلی"
       />
     </div>
   );

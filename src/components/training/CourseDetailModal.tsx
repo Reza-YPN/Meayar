@@ -111,23 +111,23 @@ export function CourseDetailModal({
         className="bg-white rounded-3xl w-full max-w-4xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] border border-slate-200"
       >
         {/* Header Bar */}
-        <div className="bg-slate-900 text-white p-4 sm:p-5 flex items-center justify-between border-b border-slate-800 shrink-0">
+        <div className="bg-white text-slate-900 p-4 sm:p-5 flex items-center justify-between border-b border-slate-200 shrink-0">
           <div className="flex items-center gap-3">
-            <span className={`text-[10px] font-black px-2.5 py-1 rounded-xl border ${
+            <span className={`text-[11px] font-black px-2.5 py-1 rounded-lg border ${
               course.category === 'video'
-                ? 'bg-indigo-500/20 text-indigo-300 border-indigo-400/30'
+                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                 : course.category === 'text'
-                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
-                : 'bg-amber-500/20 text-amber-300 border-amber-400/30'
+                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                : 'bg-amber-50 text-amber-800 border-amber-200'
             }`}>
               {course.category === 'video' && '🎥 ویدیوی چندرسانه‌ای'}
               {course.category === 'text' && '📄 شیوه‌نامه و کتابچه متنی'}
               {course.category === 'audio' && '🎙️ پادکست تخصصی و صوتی'}
             </span>
-            <span className="text-xs text-slate-300 font-bold hidden sm:inline">
+            <span className="text-xs text-slate-700 font-bold hidden sm:inline">
               {course.department}
             </span>
-            <span className="text-[11px] text-slate-400 border-r border-slate-700 pr-3 hidden md:inline">
+            <span className="text-[11px] text-slate-500 border-r border-slate-200 pr-3 hidden md:inline">
               سطح: {course.level}
             </span>
           </div>
@@ -138,16 +138,16 @@ export function CourseDetailModal({
                 setIsBookmarked(!isBookmarked);
                 showToast(!isBookmarked ? 'به نشان‌شده‌ها اضافه شد' : 'از نشان‌شده‌ها حذف شد');
               }}
-              className={`p-2 rounded-xl transition cursor-pointer ${
-                isBookmarked ? 'bg-amber-500/20 text-amber-400' : 'bg-white/10 text-slate-300 hover:text-white'
+              className={`p-2 rounded-xl border transition cursor-pointer ${
+                isBookmarked ? 'bg-amber-50 border-amber-200 text-amber-600' : 'bg-slate-50 border-slate-200 text-slate-500 hover:text-slate-900'
               }`}
               title="نشان کردن دوره"
             >
-              <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-amber-400' : ''}`} />
+              <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-amber-500' : ''}`} />
             </button>
             <button
               onClick={onClose}
-              className="p-2 text-slate-300 hover:text-white bg-white/10 hover:bg-white/20 rounded-xl transition cursor-pointer"
+              className="p-2 text-slate-400 hover:text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -235,11 +235,11 @@ export function CourseDetailModal({
                     <div className="flex flex-col items-center justify-center my-auto z-10">
                       {isPlaying ? (
                         <div className="flex items-end gap-1.5 h-14">
-                          <div className="w-1.5 bg-indigo-400 rounded-full h-8 animate-bounce"></div>
-                          <div className="w-1.5 bg-cyan-400 rounded-full h-12 animate-bounce [animation-delay:0.15s]"></div>
-                          <div className="w-1.5 bg-emerald-400 rounded-full h-14 animate-bounce [animation-delay:0.3s]"></div>
-                          <div className="w-1.5 bg-indigo-300 rounded-full h-10 animate-bounce [animation-delay:0.1s]"></div>
-                          <div className="w-1.5 bg-blue-400 rounded-full h-6 animate-bounce [animation-delay:0.25s]"></div>
+                          <div className="w-1.5 bg-emerald-400 rounded-full h-8"></div>
+                          <div className="w-1.5 bg-emerald-300 rounded-full h-12"></div>
+                          <div className="w-1.5 bg-emerald-400 rounded-full h-14"></div>
+                          <div className="w-1.5 bg-emerald-300 rounded-full h-10"></div>
+                          <div className="w-1.5 bg-emerald-400 rounded-full h-6"></div>
                         </div>
                       ) : (
                         <button
@@ -413,34 +413,34 @@ export function CourseDetailModal({
               {/* AUDIO PODCAST VIEW */}
               {course.category === 'audio' && (
                 <div className="space-y-4">
-                  <div className="bg-gradient-to-br from-slate-900 via-amber-950 to-slate-900 rounded-3xl p-6 text-white shadow-xl space-y-5 border border-amber-900/40">
+                  <div className="bg-slate-50 rounded-2xl p-6 text-slate-900 space-y-5 border border-slate-200/90">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="bg-amber-500/20 text-amber-300 border border-amber-400/30 px-3 py-1 rounded-full font-black">
-                        رادیو پلیس • پادکست تخصصی فراجا
+                      <span className="bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-lg font-black">
+                        رادیو پلیس · پادکست تخصصی فراجا
                       </span>
-                      <span className="text-slate-300 font-bold">
+                      <span className="text-slate-500 font-bold">
                         قسمت {activeEpisode} از {course.audioEpisodes?.length || 4}
                       </span>
                     </div>
 
                     <div className="text-center space-y-1.5 py-2">
-                      <h3 className="text-base sm:text-lg font-black text-amber-200">
+                      <h3 className="text-base sm:text-lg font-black text-slate-900">
                         {course.audioEpisodes?.[activeEpisode - 1]?.title || course.title}
                       </h3>
-                      <p className="text-xs text-slate-300 font-medium">
+                      <p className="text-xs text-slate-500 font-medium">
                         گوینده / کارشناس: {course.audioEpisodes?.[activeEpisode - 1]?.speaker || course.instructor || 'اساتید دانشگاه علوم انتظامی امین'}
                       </p>
                     </div>
 
                     {/* Waveform graphic */}
-                    <div className="h-16 flex items-center justify-center gap-1.5 px-4 bg-slate-950/60 rounded-2xl border border-white/10">
+                    <div className="h-16 flex items-center justify-center gap-1.5 px-4 bg-white rounded-xl border border-slate-200">
                       {[15, 30, 60, 45, 90, 75, 40, 80, 100, 65, 85, 50, 95, 70, 30, 55, 85, 40, 60, 20, 70, 90, 50, 35].map((h, i) => (
                         <div
                           key={i}
                           className={`w-1 rounded-full transition-all duration-300 ${
                             isPlaying
-                              ? 'bg-amber-400 animate-pulse'
-                              : 'bg-slate-600'
+                              ? 'bg-emerald-600'
+                              : 'bg-slate-300'
                           }`}
                           style={{
                             height: isPlaying ? `${Math.max(15, (h * playerProgress) / 70)}%` : `${h * 0.4}%`,
@@ -452,9 +452,9 @@ export function CourseDetailModal({
                     {/* Audio Controls */}
                     <div className="space-y-2">
                       <div className="flex items-center gap-3">
-                        <span className="text-[10px] text-slate-400 font-mono">05:20</span>
+                        <span className="text-[10px] text-slate-500 font-mono">05:20</span>
                         <div
-                          className="flex-1 h-2 bg-slate-800 rounded-full cursor-pointer relative"
+                          className="flex-1 h-2 bg-slate-200 rounded-full cursor-pointer relative"
                           onClick={(e) => {
                             const rect = e.currentTarget.getBoundingClientRect();
                             const pct = Math.round(((e.clientX - rect.left) / rect.width) * 100);
@@ -462,37 +462,37 @@ export function CourseDetailModal({
                           }}
                         >
                           <div
-                            className="h-full bg-gradient-to-r from-amber-500 to-amber-300 rounded-full"
+                            className="h-full bg-emerald-600 rounded-full"
                             style={{ width: `${playerProgress}%` }}
                           />
                         </div>
-                        <span className="text-[10px] text-slate-400 font-mono">22:00</span>
+                        <span className="text-[10px] text-slate-500 font-mono">22:00</span>
                       </div>
 
                       <div className="flex items-center justify-center gap-4 pt-2">
                         <button
                           onClick={() => setPlayerProgress(Math.max(0, playerProgress - 15))}
-                          className="p-2 text-slate-300 hover:text-white transition cursor-pointer"
+                          className="p-2 text-slate-500 hover:text-slate-900 transition cursor-pointer"
                           title="۱۵ ثانیه قبل"
                         >
                           <RotateCcw className="w-5 h-5" />
                         </button>
                         <button
                           onClick={() => setIsPlaying(!isPlaying)}
-                          className="w-12 h-12 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center hover:scale-105 transition shadow-lg cursor-pointer"
+                          className="w-12 h-12 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center transition cursor-pointer"
                         >
-                          {isPlaying ? <Pause className="w-6 h-6 fill-slate-950" /> : <Play className="w-6 h-6 fill-slate-950 ml-0.5" />}
+                          {isPlaying ? <Pause className="w-6 h-6 fill-white" /> : <Play className="w-6 h-6 fill-white ml-0.5" />}
                         </button>
                         <button
                           onClick={() => setPlayerProgress(Math.min(100, playerProgress + 15))}
-                          className="p-2 text-slate-300 hover:text-white transition cursor-pointer"
+                          className="p-2 text-slate-500 hover:text-slate-900 transition cursor-pointer"
                           title="۱۵ ثانیه بعد"
                         >
                           <RotateCw className="w-5 h-5" />
                         </button>
                         <button
                           onClick={handleSpeedToggle}
-                          className="px-2 py-1 rounded-lg bg-white/10 text-xs font-mono font-bold hover:bg-white/20 transition cursor-pointer"
+                          className="px-2 py-1 rounded-lg bg-white border border-slate-200 text-xs font-mono font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
                         >
                           {playbackSpeed}x
                         </button>

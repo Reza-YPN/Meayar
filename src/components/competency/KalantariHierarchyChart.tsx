@@ -112,87 +112,82 @@ export function KalantariHierarchyChart({ onSelectJob, selectedJobId }: Kalantar
 
   return (
     <div className="space-y-6" dir="rtl">
-      {/* Top Banner: Kalantari 103 Official Structure Header */}
-      <div className="bg-gradient-to-l from-slate-900 via-slate-800 to-indigo-950 text-white p-6 rounded-3xl border border-slate-700/80 shadow-md">
+      {/* Top Header: Kalantari 103 Official Structure */}
+      <div className="bg-white text-slate-900 p-6 rounded-2xl border border-slate-200/90">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-black px-3 py-1 rounded-lg flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-emerald-400" />
-                ساختار مصوب و سازمان تفصیلی
-              </span>
-              <span className="bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 text-xs font-black px-3 py-1 rounded-lg">
-                فرماندهی انتظامی تهران بزرگ (فاتب)
-              </span>
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 text-xs text-slate-500 font-bold">
+              <Shield className="w-4 h-4 text-emerald-700" />
+              <span>ساختار مصوب و سازمان تفصیلی · فرماندهی انتظامی تهران بزرگ (فاتب)</span>
             </div>
-            <h2 className="text-xl md:text-2xl font-black text-white tracking-tight">
+            <h2 className="text-xl font-black text-slate-900 tracking-tight">
               سلسله‌مراتب و ساختار مشاغل کلانتری ۱۰۳ گاندی
             </h2>
-            <p className="text-xs md:text-sm text-slate-300 max-w-3xl leading-relaxed font-medium">
-              پس از بررسی ساختار مصوب کلانتری ۱۰۳ گاندی، کلیه ۴۶ شغل در نظر گرفته شده در ۷ دایره و معاونت تخصصی سازماندهی گردیده‌اند. مشاغل فعال با رنگ <strong className="text-emerald-400">سبز</strong> (۲۷ شغل - ۵۹٪ تکمیل) و مشاغل پیش‌بینی‌شده در انتظار انتصاب با رنگ <strong className="text-amber-400">نارنجی</strong> (۱۹ شغل) نمایش داده می‌شوند.
+            <p className="text-xs md:text-sm text-slate-500 max-w-3xl leading-relaxed">
+              کلیه ۴۶ شغل در نظر گرفته شده در ۷ دایره و معاونت تخصصی سازماندهی شده‌اند. مشاغل فعال (۲۷ شغل · ۵۹٪ تکمیل) و مشاغل پیش‌بینی‌شده (۱۹ شغل) در فهرست زیر قابل مشاهده هستند.
             </p>
           </div>
 
           {/* Progress & Stat Widget */}
-          <div className="bg-slate-800/80 border border-slate-700/90 p-4 rounded-2xl flex items-center gap-4 shrink-0 shadow-inner">
+          <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl flex items-center gap-4 shrink-0">
             <div className="text-center">
-              <span className="text-[10px] font-bold text-slate-400 block">درصد تکمیل سازمان:</span>
-              <span className="text-2xl font-black text-emerald-400 tabular-nums">۵۹٪</span>
-              <span className="text-[10px] text-slate-400 block font-semibold mt-0.5">۲۷ از ۴۶ شغل فعال</span>
+              <span className="text-[10px] font-bold text-slate-500 block">درصد تکمیل سازمان:</span>
+              <span className="text-2xl font-black text-emerald-700 font-mono tabular-nums">۵۹٪</span>
+              <span className="text-[10px] text-slate-500 block font-semibold mt-0.5">۲۷ از ۴۶ شغل فعال</span>
             </div>
-            <div className="w-px h-10 bg-slate-700" />
+            <div className="w-px h-10 bg-slate-200" />
             <div className="text-right space-y-1 text-xs">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block shadow-xs" />
-                <span className="text-slate-200 font-bold">۲۷ شغل فعال (موجود)</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block" />
+                <span className="text-slate-800 font-bold">۲۷ شغل فعال</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block shadow-xs" />
-                <span className="text-slate-300 font-medium">۱۹ شغل پیش‌بینی‌شده</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" />
+                <span className="text-slate-600 font-medium">۱۹ شغل پیش‌بینی‌شده</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* 4 Key Statistics Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-5 border-t border-slate-700/60">
-          <div className="bg-slate-800/60 p-3 rounded-xl border border-slate-700/60 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-indigo-500/20 text-indigo-300 flex items-center justify-center font-black shrink-0">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-5 border-t border-slate-100">
+          <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0">
               <Building2 className="w-4 h-4" />
             </div>
             <div>
-              <span className="text-[10px] text-slate-400 font-bold block">کل مشاغل مصوب:</span>
-              <span className="text-base font-black text-white tabular-nums">۴۶ عنوان</span>
+              <span className="text-[10px] text-slate-500 font-bold block">کل مشاغل مصوب:</span>
+              <span className="text-base font-black text-slate-900 font-mono tabular-nums">۴۶ عنوان</span>
             </div>
           </div>
 
-          <div className="bg-slate-800/60 p-3 rounded-xl border border-slate-700/60 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-black shrink-0">
+          <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-4 h-4" />
             </div>
             <div>
-              <span className="text-[10px] text-slate-400 font-bold block">مشاغل فعال (سبز):</span>
-              <span className="text-base font-black text-emerald-400 tabular-nums">۲۷ ردیف</span>
+              <span className="text-[10px] text-slate-500 font-bold block">مشاغل فعال (سبز):</span>
+              <span className="text-base font-black text-emerald-700 font-mono tabular-nums">۲۷ ردیف</span>
             </div>
           </div>
 
-          <div className="bg-slate-800/60 p-3 rounded-xl border border-slate-700/60 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-black shrink-0">
+          <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
               <Clock className="w-4 h-4" />
             </div>
             <div>
-              <span className="text-[10px] text-slate-400 font-bold block">پیش‌بینی شده (نارنجی):</span>
-              <span className="text-base font-black text-amber-400 tabular-nums">۱۹ ردیف</span>
+              <span className="text-[10px] text-slate-500 font-bold block">پیش‌بینی شده (نارنجی):</span>
+              <span className="text-base font-black text-amber-700 font-mono tabular-nums">۱۹ ردیف</span>
             </div>
           </div>
 
-          <div className="bg-slate-800/60 p-3 rounded-xl border border-slate-700/60 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-indigo-500/20 text-indigo-300 flex items-center justify-center font-black shrink-0">
+          <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0">
               <Layers className="w-4 h-4" />
             </div>
             <div>
-              <span className="text-[10px] text-slate-400 font-bold block">دوایر و معاونت‌ها:</span>
-              <span className="text-base font-black text-white tabular-nums">۷ بخش تخصصی</span>
+              <span className="text-[10px] text-slate-500 font-bold block">دوایر و معاونت‌ها:</span>
+              <span className="text-base font-black text-slate-900 font-mono tabular-nums">۷ بخش تخصصی</span>
             </div>
           </div>
         </div>
@@ -415,11 +410,11 @@ function JobCard({ job, isSelected, onSelect, isHead }: JobCardProps) {
         <span
           className={`text-[10px] font-black px-2.5 py-0.5 rounded-md flex items-center gap-1 border ${
             isActive
-              ? 'bg-emerald-600 text-white border-emerald-700 shadow-2xs'
-              : 'bg-amber-500 text-white border-amber-600 shadow-2xs'
+              ? 'bg-emerald-600 text-white border-emerald-700'
+              : 'bg-amber-500 text-white border-amber-600'
           }`}
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+          <span className="w-1.5 h-1.5 rounded-full bg-white" />
           {isActive ? 'فعال (موجود در کلانتری)' : 'پیش‌بینی شده'}
         </span>
 

@@ -1,22 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import {
-  Briefcase,
   Search,
-  Filter,
-  CheckCircle2,
   ArrowLeft,
-  FileText,
-  Layers,
-  ChevronLeft,
-  Building2,
-  Hash,
-  Shield,
+  ChevronDown,
+  ChevronUp,
   Target,
-  Sparkles,
-  Plus,
-  Compass
+  Building2,
 } from 'lucide-react';
 import { competencyService, Job, Duty } from '../../services/competencyService';
+import { cn } from '../../lib/utils';
 
 interface SimpleJobDescriptionsStepProps {
   selectedJobId: string;
@@ -29,11 +21,12 @@ export function SimpleJobDescriptionsStep({
   selectedJobId,
   onSelectJob,
   onNextStep,
-  readOnly = false,
 }: SimpleJobDescriptionsStepProps) {
-  const [jobs, setJobs] = useState<Job[]>(competencyService.getJobs());
+  const [jobs] = useState<Job[]>(competencyService.getJobs());
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDept, setSelectedDept] = useState<string>('all');
+  const [isJobsPanelOpen, setIsJobsPanelOpen] = useState<boolean>(true);
+  const [expandedDutyIds, setExpandedDutyIds] = useState<Record<string, boolean>>({});
 
   const departments = useMemo(() => {
     return Array.from(new Set(jobs.map((j) => j.department)));
@@ -41,10 +34,11 @@ export function SimpleJobDescriptionsStep({
 
   const filteredJobs = useMemo(() => {
     return jobs.filter((j) => {
+      const q = searchQuery.toLowerCase();
       const matchSearch =
-        j.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (j.category && j.category.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (j.code && j.code.toLowerCase().includes(searchQuery.toLowerCase()));
+        j.title.toLowerCase().includes(q) ||
+        (j.category && j.category.toLowerCase().includes(q)) ||
+        (j.code && j.code.toLowerCase().includes(q));
       const matchDept = selectedDept === 'all' || j.department === selectedDept;
       return matchSearch && matchDept;
     });
@@ -64,91 +58,85 @@ export function SimpleJobDescriptionsStep({
     return competencyService.getCompetenciesByJob(currentJob.id).length;
   }, [currentJob]);
 
+  const toggleDuty = (dutyId: string) => {
+    setExpandedDutyIds((prev) => ({
+      ...prev,
+      [dutyId]: !prev[dutyId],
+    }));
+  };
+
+  const toggleAllDuties = (expand: boolean) => {
+    const next: Record<string, boolean> = {};
+    currentDuties.forEach((d) => {
+      next[d.id] = expand;
+    });
+    setExpandedDutyIds(next);
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Introduction Banner */}
-      <div className="bg-linear-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 text-white shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-200 text-xs font-bold border border-indigo-400/30">
-            <Briefcase className="w-3.5 h-3.5" />
-            <span>گام اول از فرآیند سه‌گانه ارزیابی عملکرد</span>
+    <div className="space-y-5">
+      {/* Calm Collapsible Job Directory Accordion ("اسلایدی") */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setIsJobsPanelOpen((v) => !v)}
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors cursor-pointer text-right"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shrink-0">
+              <Building2 className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-sm font-black text-slate-900">فهرست مشاغل مصوب</h2>
+                <span className="text-xs text-slate-400 font-mono tabular-nums">
+                  ({filteredJobs.length} از {jobs.length} ردیف)
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 mt-0.5 truncate">
+                شغل انتخابی فعلی: <strong className="text-emerald-700">{currentJob?.title || '—'}</strong>
+              </p>
+            </div>
           </div>
-          <h2 className="text-xl font-black">شناسنامه و شرح وظایف مصوب مشاغل سازمانی</h2>
-          <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
-            در این گام، شغل مورد نظر را انتخاب نمایید تا شناسنامه رسمی، مأموریت و شرح وظایف مصوب سازمانی آن به شکل شفاف نمایش داده شود. در گام‌های بعدی، شایستگی‌ها و شاخص‌های ارزیابی عملکرد مستقیماً بر مبنای همین وظایف بررسی خواهند شد.
-          </p>
-        </div>
 
-        <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15 text-center min-w-[140px] shrink-0">
-          <span className="text-[11px] font-bold text-slate-300 block">شغل‌های تعریف‌شده</span>
-          <span className="text-2xl font-black text-white mt-1 block">{jobs.length}</span>
-          <span className="text-[10px] text-emerald-300 font-bold block mt-0.5">۴۶ شغل مصوب کلانتری ۱۰۳</span>
-        </div>
-      </div>
+          <div className="flex items-center gap-2 shrink-0 text-xs font-bold text-slate-500">
+            <span className="hidden sm:inline">{isJobsPanelOpen ? 'بستن فهرست' : 'باز کردن فهرست مشاغل'}</span>
+            {isJobsPanelOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </div>
+        </button>
 
-      {/* Main Two-Column Layout: Job Selector List (Right) + Job Details & Duties (Left) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        {/* Right Column: Search & Job Directory */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
-            
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-indigo-600" />
-                فهرست مشاغل سازمانی
-              </h3>
-              <span className="text-xs font-bold text-slate-400">
-                {filteredJobs.length} شغل یافت شد
-              </span>
+        {isJobsPanelOpen && (
+          <div className="border-t border-slate-100 p-4 sm:p-5 space-y-4 bg-slate-50/40 animate-in fade-in slide-in-from-top-1 duration-150">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div className="relative sm:col-span-7">
+                <Search className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  placeholder="جستجوی نام شغل، رده یا کد سازمانی..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-3 pr-10 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-emerald-500 bg-white"
+                />
+              </div>
+
+              <div className="sm:col-span-5">
+                <select
+                  value={selectedDept}
+                  onChange={(e) => setSelectedDept(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 bg-white focus:outline-none focus:border-emerald-500"
+                >
+                  <option value="all">همه دوایر و بخش‌ها ({jobs.length} شغل)</option>
+                  {departments.map((dept) => (
+                    <option key={dept} value={dept}>
+                      {dept} ({jobs.filter((j) => j.department === dept).length})
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
-            {/* Search Input */}
-            <div className="relative">
-              <Search className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                placeholder="جستجوی شغل، رده سازمانی یا کد..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-3 pr-10 py-2.5 rounded-2xl border border-slate-200 text-xs focus:outline-none focus:border-indigo-500 bg-slate-50/50"
-              />
-            </div>
-
-            {/* Department Filter Pills */}
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              <button
-                type="button"
-                onClick={() => setSelectedDept('all')}
-                className={`text-[11px] font-bold px-3 py-1.5 rounded-xl transition ${
-                  selectedDept === 'all'
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
-              >
-                همه دوایر ({jobs.length})
-              </button>
-              {departments.map((dept) => {
-                const count = jobs.filter((j) => j.department === dept).length;
-                return (
-                  <button
-                    key={dept}
-                    type="button"
-                    onClick={() => setSelectedDept(dept)}
-                    className={`text-[11px] font-bold px-3 py-1.5 rounded-xl transition ${
-                      selectedDept === dept
-                        ? 'bg-indigo-600 text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                    }`}
-                  >
-                    {dept} ({count})
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Jobs Scrollable List */}
-            <div className="space-y-2 max-h-[520px] overflow-y-auto pr-1">
+            {/* Clean Hairline Divided Job List */}
+            <div className="bg-white rounded-xl border border-slate-200/80 divide-y divide-slate-100 max-h-72 overflow-y-auto">
               {filteredJobs.map((job) => {
                 const isSelected = currentJob?.id === job.id;
                 const dutiesCount = competencyService.getDutiesByJob(job.id).length;
@@ -158,41 +146,39 @@ export function SimpleJobDescriptionsStep({
                   <button
                     key={job.id}
                     type="button"
-                    onClick={() => onSelectJob(job.id)}
-                    className={`w-full text-right p-3.5 rounded-2xl border transition-all flex items-start justify-between gap-3 ${
-                      isSelected
-                        ? 'bg-indigo-50/80 border-indigo-500 shadow-sm ring-1 ring-indigo-500'
-                        : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/70'
-                    }`}
+                    onClick={() => {
+                      onSelectJob(job.id);
+                      setIsJobsPanelOpen(false);
+                    }}
+                    className={cn(
+                      'w-full text-right px-4 py-3 flex items-center justify-between gap-3 transition-colors cursor-pointer',
+                      isSelected ? 'bg-emerald-50/70' : 'hover:bg-slate-50'
+                    )}
                   >
-                    <div className="space-y-1">
+                    <div className="min-w-0">
                       <div className="flex items-center gap-2">
+                        <span className={cn('text-xs sm:text-sm font-black truncate', isSelected ? 'text-emerald-900' : 'text-slate-900')}>
+                          {job.title}
+                        </span>
                         {job.code && (
-                          <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
+                          <span className="text-[11px] font-mono text-slate-400 shrink-0">
                             {job.code}
                           </span>
                         )}
-                        <h4 className={`text-xs font-black ${isSelected ? 'text-indigo-950 font-bold' : 'text-slate-900'}`}>
-                          {job.title}
-                        </h4>
                       </div>
-                      <div className="flex items-center gap-2 text-[10px] text-slate-500">
-                        <span className="font-bold text-slate-600">{job.department}</span>
-                        <span>•</span>
+                      <div className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-2">
+                        <span>{job.department}</span>
+                        <span aria-hidden="true">·</span>
                         <span>{job.category || 'عملیاتی'}</span>
                       </div>
                     </div>
 
-                    <div className="flex flex-col items-end gap-1.5 shrink-0">
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                        job.status === 'active'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-amber-100 text-amber-800'
-                      }`}>
-                        {job.status === 'active' ? 'مصوب فعال' : 'پیش‌بینی شده'}
+                    <div className="flex items-center gap-3 shrink-0 text-[11px] tabular-nums">
+                      <span className="text-slate-500 hidden sm:inline">
+                        {dutiesCount} وظیفه · {compCount} شایستگی
                       </span>
-                      <span className="text-[10px] text-indigo-600 font-bold">
-                        {dutiesCount} وظیفه | {compCount} شایستگی
+                      <span className={cn('font-bold', job.status === 'active' ? 'text-emerald-700' : 'text-amber-700')}>
+                        {job.status === 'active' ? 'مصوب فعال' : 'پیش‌بینی'}
                       </span>
                     </div>
                   </button>
@@ -200,146 +186,161 @@ export function SimpleJobDescriptionsStep({
               })}
 
               {filteredJobs.length === 0 && (
-                <div className="text-center py-10 text-slate-400 text-xs">
-                  هیچ شغلی با مشخصات جستجو شده یافت نشد.
+                <div className="text-center py-8 text-slate-400 text-xs">
+                  شغلی با این مشخصات یافت نشد.
                 </div>
               )}
             </div>
-
           </div>
-        </div>
+        )}
+      </div>
 
-        {/* Left Column: Selected Job Dossier & Duties */}
-        <div className="lg:col-span-7 space-y-4">
-          {currentJob ? (
-            <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-2xs space-y-6">
-              
-              {/* Job Summary Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono font-black text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-xl border border-indigo-200">
-                      کد ردیف: {currentJob.code || currentJob.id}
-                    </span>
-                    <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-xl">
-                      دایره: {currentJob.department}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-black text-slate-900">
-                    {currentJob.title}
-                  </h3>
-                  <p className="text-xs text-slate-500 font-medium">
-                    رده تخصصی: <strong className="text-slate-700">{currentJob.category || 'عملیاتی و صیانتی فراجا'}</strong>
-                  </p>
-                </div>
-
-                <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2">
-                  <span className={`text-xs font-black px-3 py-1 rounded-full ${
-                    currentJob.status === 'active'
-                      ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                      : 'bg-amber-100 text-amber-800 border border-amber-200'
-                  }`}>
-                    {currentJob.status === 'active' ? 'پست مصوب فعال' : 'پست در انتظار تامین پرسنل'}
-                  </span>
-                  <span className="text-xs text-slate-400 font-bold">
-                    کلانتری ۱۰۳ گاندی تهران
-                  </span>
-                </div>
+      {/* Selected Job Details & Collapsible ("اسلایدی") Duties */}
+      {currentJob ? (
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-5">
+          {/* Job Identity Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500">
+                <span className="font-mono text-slate-600">{currentJob.code || currentJob.id}</span>
+                <span aria-hidden="true">·</span>
+                <span>{currentJob.department}</span>
+                <span aria-hidden="true">·</span>
+                <span className={currentJob.status === 'active' ? 'text-emerald-700 font-bold' : 'text-amber-700 font-bold'}>
+                  {currentJob.status === 'active' ? 'پست مصوب فعال' : 'در انتظار تامین'}
+                </span>
               </div>
+              <h3 className="text-base sm:text-lg font-black text-slate-900">{currentJob.title}</h3>
+              <p className="text-xs text-slate-500">
+                رده تخصصی: {currentJob.category || 'عملیاتی و صیانتی فراجا'} · کلانتری ۱۰۳ گاندی
+              </p>
+            </div>
 
-              {/* Job Duties (شرح وظایف مصوب) */}
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-black text-xs">
-                      {currentDuties.length}
-                    </div>
-                    <h4 className="text-sm font-black text-slate-900">
-                      شرح وظایف مصوب سازمانی (Duties)
-                    </h4>
-                  </div>
-                  <span className="text-xs text-slate-400 font-medium">
-                    پایه استخراج شایستگی‌های شغلی
-                  </span>
-                </div>
+            <div className="flex items-center gap-2 text-xs shrink-0">
+              <button
+                type="button"
+                onClick={() => toggleAllDuties(true)}
+                className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition cursor-pointer"
+              >
+                باز کردن همه
+              </button>
+              <button
+                type="button"
+                onClick={() => toggleAllDuties(false)}
+                className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition cursor-pointer"
+              >
+                بستن همه
+              </button>
+            </div>
+          </div>
 
-                <div className="space-y-3">
-                  {currentDuties.map((duty, idx) => {
-                    const dutyCompetencies = competencyService.getCompetenciesByDuty(duty.id);
-                    return (
-                      <div
-                        key={duty.id}
-                        className="bg-slate-50/80 rounded-2xl p-4 border border-slate-200/90 space-y-3 transition hover:border-indigo-300"
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex items-start gap-2.5">
-                            <span className="w-6 h-6 rounded-lg bg-slate-900 text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">
-                              {idx + 1}
-                            </span>
+          {/* Collapsible Duties List */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between text-xs">
+              <h4 className="font-black text-slate-900">
+                شرح وظایف مصوب ({currentDuties.length} وظیفه)
+              </h4>
+              <span className="text-slate-400">برای مشاهده جزئیات و سنجه روی هر ردیف کلیک کنید</span>
+            </div>
+
+            <div className="rounded-xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden">
+              {currentDuties.map((duty, idx) => {
+                const dutyCompetencies = competencyService.getCompetenciesByDuty(duty.id);
+                const isOpen = !!expandedDutyIds[duty.id];
+
+                return (
+                  <div key={duty.id} className="bg-white">
+                    <button
+                      type="button"
+                      onClick={() => toggleDuty(duty.id)}
+                      className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition-colors cursor-pointer text-right"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-mono font-bold text-xs flex items-center justify-center shrink-0">
+                          {idx + 1}
+                        </span>
+                        <span className="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                          {duty.title}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-3 shrink-0 text-xs">
+                        <span className="text-emerald-700 font-bold tabular-nums">
+                          {dutyCompetencies.length} شایستگی
+                        </span>
+                        {isOpen ? (
+                          <ChevronUp className="w-4 h-4 text-slate-400" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4 text-slate-400" />
+                        )}
+                      </div>
+                    </button>
+
+                    {isOpen && (
+                      <div className="px-4 pb-4 pt-2 border-t border-slate-100 bg-slate-50/50 space-y-3 animate-in fade-in duration-150">
+                        {duty.description && (
+                          <p className="text-xs text-slate-600 leading-relaxed pr-9">
+                            {duty.description}
+                          </p>
+                        )}
+
+                        {duty.formula && (
+                          <div className="bg-white rounded-xl p-3 border border-slate-200/80 text-xs flex items-start gap-2 text-slate-700 mr-9">
+                            <Target className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                             <div>
-                              <h5 className="text-xs font-black text-slate-900 leading-snug">
-                                {duty.title}
-                              </h5>
-                              {duty.description && (
-                                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                                  {duty.description}
-                                </p>
-                              )}
+                              <span className="font-bold text-slate-500 block text-[11px]">فرمول و شاخص سنجش وظیفه:</span>
+                              <span className="font-bold text-slate-900">{duty.formula}</span>
                             </div>
                           </div>
+                        )}
 
-                          <span className="text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-lg shrink-0">
-                            {dutyCompetencies.length} شایستگی مرتبط
-                          </span>
-                        </div>
-
-                        {/* Duty Measurement / Formula */}
-                        {duty.formula && (
-                          <div className="bg-white rounded-xl p-2.5 border border-slate-200 text-xs flex items-center gap-2 text-slate-700">
-                            <Target className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                            <span className="font-bold text-slate-500">شاخص سنجش وظیفه:</span>
-                            <span className="font-semibold text-slate-800 line-clamp-1">{duty.formula}</span>
+                        {dutyCompetencies.length > 0 && (
+                          <div className="mr-9 flex flex-wrap gap-1.5">
+                            {dutyCompetencies.map((comp) => (
+                              <span
+                                key={comp.id}
+                                className="text-[11px] bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-medium"
+                              >
+                                {comp.title}
+                              </span>
+                            ))}
                           </div>
                         )}
                       </div>
-                    );
-                  })}
+                    )}
+                  </div>
+                );
+              })}
 
-                  {currentDuties.length === 0 && (
-                    <div className="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-slate-400 text-xs">
-                      برای این شغل هنوز وظیفه‌ای ثبت نشده است.
-                    </div>
-                  )}
+              {currentDuties.length === 0 && (
+                <div className="text-center py-8 text-slate-400 text-xs">
+                  برای این شغل هنوز وظیفه‌ای ثبت نشده است.
                 </div>
-              </div>
-
-              {/* Bottom Action: Proceed Directly to Step 2 (Extracted Competencies) */}
-              <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="text-xs text-slate-500">
-                  <span>آماده برای مرحله بعد: </span>
-                  <strong className="text-slate-800">{currentCompetenciesCount} شایستگی</strong>
-                  <span> برای این شغل استخراج شده است.</span>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={onNextStep}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-md shadow-indigo-600/20 transition cursor-pointer"
-                >
-                  <span>رفتن به مرحله ۲: مشاهده شایستگی‌های استخراج‌شده</span>
-                  <ArrowLeft className="w-4 h-4" />
-                </button>
-              </div>
-
+              )}
             </div>
-          ) : (
-            <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center text-slate-400 text-sm">
-              لطفاً یک شغل را از لیست سمت راست انتخاب نمایید.
+          </div>
+
+          {/* Step Action Footer */}
+          <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="text-xs text-slate-500 tabular-nums">
+              <strong className="text-slate-900">{currentCompetenciesCount} شایستگی</strong> بر پایه این وظایف استخراج شده است.
             </div>
-          )}
+
+            <button
+              type="button"
+              onClick={onNextStep}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition cursor-pointer"
+            >
+              <span>مرحله ۲: شایستگی‌های استخراج‌شده</span>
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+          </div>
         </div>
-
-      </div>
+      ) : (
+        <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-400 text-xs">
+          لطفاً یک شغل را از فهرست بالا انتخاب نمایید.
+        </div>
+      )}
     </div>
   );
 }

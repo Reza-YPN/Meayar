@@ -149,13 +149,13 @@ export function InteractiveCareerRoadmap({
       </div>
 
       {/* Fast-Track Metro Trajectory Bar (مسیر خطی مستقیم افسر) */}
-      <div className="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 border border-slate-800 shadow-md">
+      <div className="bg-slate-50 text-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/90">
         <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
-          <span className="text-xs font-black text-amber-300 flex items-center gap-1.5">
-            <Crosshair className="w-4 h-4 text-amber-400" />
+          <span className="text-xs font-black text-slate-800 flex items-center gap-1.5">
+            <Crosshair className="w-4 h-4 text-emerald-700" />
             خط سیر پیشنهادی شما تا فرماندهی حوزه کلانتری:
           </span>
-          <span className="text-[11px] text-slate-400">
+          <span className="text-[11px] text-slate-500">
             روی هر ایستگاه کلیک کنید تا جزئیات آن لود شود
           </span>
         </div>
@@ -180,41 +180,38 @@ export function InteractiveCareerRoadmap({
                 }}
                 className={`p-2.5 rounded-xl border text-right transition-all duration-200 cursor-pointer relative group flex flex-col justify-between select-none ${
                   isSelected 
-                    ? "bg-indigo-950/90 border-amber-400 ring-2 ring-amber-400/30 shadow-lg" 
+                    ? "bg-white border-emerald-600 ring-2 ring-emerald-500/20" 
                     : isCurrent
-                    ? "bg-indigo-900/60 border-indigo-400/80 hover:border-indigo-300"
+                    ? "bg-amber-50/70 border-amber-300 hover:border-amber-400"
                     : isPassed
-                    ? "bg-slate-950/60 border-emerald-500/40 hover:border-emerald-400"
-                    : "bg-slate-950/40 border-slate-800 hover:border-slate-700"
+                    ? "bg-emerald-50/60 border-emerald-200 hover:border-emerald-300"
+                    : "bg-white border-slate-200 hover:border-slate-300"
                 }`}
               >
                 <div className="flex items-center justify-between text-[10px] mb-1 font-bold">
                   <span className={`${
                     isCurrent 
-                      ? "text-amber-300 font-black" 
+                      ? "text-amber-800 font-black" 
                       : isPassed 
-                      ? "text-emerald-400" 
+                      ? "text-emerald-700" 
                       : isTarget 
-                      ? "text-emerald-300" 
-                      : "text-slate-400"
+                      ? "text-emerald-700" 
+                      : "text-slate-500"
                   }`}>
                     گام {idx + 1}: {item.label}
                   </span>
 
                   {isPassed ? (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                   ) : isCurrent ? (
-                    <span className="relative flex h-2 w-2">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500" />
-                    </span>
+                    <span className="inline-flex rounded-full h-2 w-2 bg-amber-500" />
                   ) : isTarget ? (
-                    <Target className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <Target className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                   ) : null}
                 </div>
 
                 <div className={`text-[11px] font-bold leading-tight ${
-                  isCurrent ? "text-white font-black" : isSelected ? "text-amber-200 font-black" : "text-slate-300"
+                  isCurrent ? "text-slate-900 font-black" : isSelected ? "text-emerald-800 font-black" : "text-slate-700"
                 }`}>
                   {item.role}
                 </div>
@@ -240,20 +237,20 @@ export function InteractiveCareerRoadmap({
                   onClick={() => setActiveLevelId(level.id)}
                   className={`py-2.5 px-3 rounded-xl text-center text-xs transition cursor-pointer flex flex-col items-center justify-center gap-1 border select-none ${
                     isActive
-                      ? "bg-[#4455A5] text-white font-black border-indigo-700 shadow-md ring-2 ring-indigo-300"
+                      ? "bg-emerald-600 text-white font-black border-emerald-600"
                       : isCurrent
                       ? "bg-amber-50 text-amber-900 border-amber-300 font-black hover:bg-amber-100"
                       : isPassed
                       ? "bg-emerald-50/70 text-emerald-800 border-emerald-200 font-bold hover:bg-emerald-100"
-                      : "bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:text-indigo-700"
+                      : "bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:text-emerald-700"
                   }`}
                 >
                   <div className="flex items-center gap-1">
                     {isPassed && <Check className="w-3 h-3 text-emerald-600" />}
-                    {isCurrent && <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />}
+                    {isCurrent && <span className="w-2 h-2 rounded-full bg-amber-500" />}
                     <span className="text-[11px]">{level.title.split(":")[0]}</span>
                   </div>
-                  <span className={`text-[10px] ${isActive ? "text-indigo-100" : "text-slate-400"}`}>
+                  <span className={`text-[10px] ${isActive ? "text-emerald-50" : "text-slate-400"}`}>
                     {level.title.split(":")[1]?.trim() || level.statusText}
                   </span>
                 </button>
@@ -276,10 +273,10 @@ export function InteractiveCareerRoadmap({
                 <div className="flex items-center gap-3">
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${
                     currentLevel.statusType === "current"
-                      ? "bg-amber-500 text-slate-950 font-black ring-4 ring-amber-500/20"
+                      ? "bg-amber-500 text-slate-950 font-black"
                       : currentLevel.statusType === "passed"
                       ? "bg-emerald-600 text-white font-black"
-                      : "bg-[#4455A5] text-white font-black"
+                      : "bg-slate-700 text-white font-black"
                   }`}>
                     {currentLevel.id}
                   </div>
@@ -333,16 +330,16 @@ export function InteractiveCareerRoadmap({
                         onSelectRole(role, currentLevel);
                         onOpenDetailModal(role.name, currentLevel.title);
                       }}
-                      className={`p-4 rounded-2xl border text-right transition-all duration-200 relative group cursor-pointer flex flex-col justify-between shadow-sm select-none ${
+                      className={`p-4 rounded-2xl border text-right transition-all duration-200 relative group cursor-pointer flex flex-col justify-between select-none ${
                         isSelectedInPanel
-                          ? "ring-2 ring-indigo-600 ring-offset-2 border-indigo-400 bg-white shadow-md"
+                          ? "ring-2 ring-emerald-600 border-emerald-500 bg-white"
                           : role.isCurrent
-                          ? "bg-gradient-to-tr from-indigo-900 to-indigo-700 text-white border-indigo-600 shadow-md ring-2 ring-indigo-300"
+                          ? "bg-emerald-50 border-emerald-500 text-slate-900"
                           : role.isPassed
                           ? "bg-white border-emerald-200 hover:border-emerald-400 text-slate-800"
                           : isTarget
-                          ? "bg-emerald-50/90 border-emerald-500 text-slate-900 ring-2 ring-emerald-400/40"
-                          : "bg-white border-slate-200 hover:border-indigo-300 text-slate-800 hover:shadow"
+                          ? "bg-emerald-50/70 border-emerald-400 text-slate-900"
+                          : "bg-white border-slate-200 hover:border-emerald-300 text-slate-800"
                       } ${isMatched ? "ring-2 ring-amber-400" : ""}`}
                     >
                       {/* Top Badges */}
@@ -378,12 +375,12 @@ export function InteractiveCareerRoadmap({
                       {/* Job Title */}
                       <div className="my-1">
                         <h5 className={`text-xs sm:text-sm font-black leading-relaxed ${
-                          role.isCurrent ? "text-white" : isSelectedInPanel ? "text-indigo-900" : "text-slate-800"
+                          role.isCurrent ? "text-emerald-950" : isSelectedInPanel ? "text-emerald-900" : "text-slate-800"
                         }`}>
                           {role.name}
                         </h5>
                         {isSelectedInPanel && (
-                          <span className="text-[10px] font-bold text-indigo-600 mt-1 block flex items-center gap-1">
+                          <span className="text-[10px] font-bold text-emerald-700 mt-1 block flex items-center gap-1">
                             <Check className="w-3 h-3" />
                             در حال نمایش در پنل پیش‌نیازهای زیر
                           </span>
@@ -391,9 +388,7 @@ export function InteractiveCareerRoadmap({
                       </div>
 
                       {/* Action Buttons Footer */}
-                      <div className={`mt-3 pt-2.5 border-t flex items-center justify-between gap-2 ${
-                        role.isCurrent ? "border-white/20" : "border-slate-100"
-                      }`}>
+                      <div className="mt-3 pt-2.5 border-t border-slate-200/70 flex items-center justify-between gap-2">
                         {/* Target Toggle Button */}
                         {currentLevel.statusType === "future" && (
                           <button
@@ -420,11 +415,7 @@ export function InteractiveCareerRoadmap({
                             e.stopPropagation();
                             onOpenDetailModal(role.name, currentLevel.title);
                           }}
-                          className={`text-[11px] font-bold px-2.5 py-1 rounded-lg transition flex items-center gap-1 cursor-pointer mr-auto ${
-                            role.isCurrent
-                              ? "bg-white/20 hover:bg-white/30 text-white"
-                              : "bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200"
-                          }`}
+                          className="text-[11px] font-bold px-2.5 py-1 rounded-lg transition flex items-center gap-1 cursor-pointer mr-auto bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200"
                           title="مشاهده پیش‌نیازها به تفکیک حوزه‌ها"
                         >
                           <Eye className="w-3.5 h-3.5" />
@@ -482,7 +473,7 @@ export function InteractiveCareerRoadmap({
                 onClick={() => setFilterMode(tab.id as any)}
                 className={`text-xs font-bold px-3 py-1 rounded-xl transition cursor-pointer border ${
                   filterMode === tab.id
-                    ? "bg-indigo-600 text-white border-indigo-700 shadow-sm"
+                    ? "bg-emerald-600 text-white border-emerald-600"
                     : "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200"
                 }`}
               >
@@ -546,9 +537,9 @@ export function InteractiveCareerRoadmap({
                           }}
                           className={`p-2.5 rounded-xl border text-xs leading-relaxed transition cursor-pointer select-none ${
                             isSelectedInPanel
-                              ? "ring-2 ring-indigo-600 bg-white border-indigo-400 shadow-sm"
+                              ? "ring-2 ring-emerald-600 bg-white border-emerald-500"
                               : role.isCurrent
-                              ? "bg-[#4455A5] text-white font-black border-indigo-700"
+                              ? "bg-slate-900 text-white font-black border-slate-900"
                               : isTarget
                               ? "bg-emerald-600 text-white font-bold border-emerald-700"
                               : role.isPassed

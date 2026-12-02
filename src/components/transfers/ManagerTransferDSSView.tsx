@@ -79,54 +79,49 @@ export function ManagerTransferDSSView({
 
   return (
     <div className="space-y-6" dir="rtl">
-      {/* Top Hero Banner */}
-      <div className="bg-gradient-to-l from-slate-950 via-slate-900 to-indigo-950 text-white p-6 rounded-3xl border border-slate-700 shadow-xl">
+      {/* Top Header */}
+      <div className="bg-white p-6 rounded-2xl border border-slate-200/90">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-black px-3 py-1 rounded-lg flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5" />
-                مرکز تحقیقات کاربردی معاونت نیروی انسانی فراجا
-              </span>
-              <span className="bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 text-xs font-black px-3 py-1 rounded-lg">
-                سامانه پشتیبان تصمیم‌گیری (DSS)
-              </span>
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 text-xs text-slate-500 font-bold">
+              <Shield className="w-4 h-4 text-emerald-700" />
+              <span>مرکز تحقیقات کاربردی معاونت نیروی انسانی فراجا · سامانه پشتیبان تصمیم‌گیری (DSS)</span>
             </div>
-            <h2 className="text-xl md:text-2xl font-black text-white tracking-tight">
+            <h2 className="text-xl font-black text-slate-900 tracking-tight">
               تحول نظام انتقالات فراجا: گذار از مدیریت واکنشی به تصمیم‌سازی هوشمند
             </h2>
-            <p className="text-xs md:text-sm text-slate-300 max-w-4xl leading-relaxed font-medium">
+            <p className="text-xs md:text-sm text-slate-500 max-w-4xl leading-relaxed">
               «هوش مصنوعی جایگزین تصمیم انسانی نیست، بلکه یار تصمیم‌ساز فرماندهان برای بهینه‌سازی منابع و صیانت از باارزش‌ترین دارایی فراجا یعنی سرمایه انسانی است.»
             </p>
           </div>
 
-          <div className="flex items-center gap-2 bg-slate-800/80 p-1.5 rounded-2xl border border-slate-700 shrink-0">
+          <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/80 shrink-0 flex-wrap">
             <button
               onClick={() => setActivePilotTab('levels')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-black transition cursor-pointer ${
+              className={`px-3.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
                 activePilotTab === 'levels'
-                  ? 'bg-indigo-600 text-white shadow-md'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-emerald-600 text-white'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               مدل تحلیلی پنج‌گانه
             </button>
             <button
               onClick={() => setActivePilotTab('roadmap')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-black transition cursor-pointer ${
+              className={`px-3.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
                 activePilotTab === 'roadmap'
-                  ? 'bg-indigo-600 text-white shadow-md'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-emerald-600 text-white'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               نقشه راه ۲۴ ماهه پایلوت
             </button>
             <button
               onClick={() => setActivePilotTab('commission')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-black transition cursor-pointer ${
+              className={`px-3.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
                 activePilotTab === 'commission'
-                  ? 'bg-indigo-600 text-white shadow-md'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-emerald-600 text-white'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               مصوبات کمیسیون عالی ({applications.filter(a => a.status === 'dss_prescribed').length})
@@ -137,14 +132,14 @@ export function ManagerTransferDSSView({
 
       {activePilotTab === 'levels' && (
         <div className="space-y-6">
-          {/* Level Switcher (Pyramid Navigation from Slide 6) */}
-          <div className="bg-white rounded-3xl p-4 border border-slate-200 shadow-xs">
+          {/* Level Switcher */}
+          <div className="bg-white rounded-2xl p-3 border border-slate-200/90">
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs font-bold">
               <button
                 onClick={() => setActiveLevel(1)}
-                className={`p-3 rounded-2xl border transition cursor-pointer flex flex-col items-center gap-1 ${
+                className={`p-3 rounded-xl border transition cursor-pointer flex flex-col items-center gap-1 ${
                   activeLevel === 1
-                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-md'
+                    ? 'bg-emerald-600 text-white border-emerald-600'
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                 }`}
               >
@@ -155,9 +150,9 @@ export function ManagerTransferDSSView({
 
               <button
                 onClick={() => setActiveLevel(2)}
-                className={`p-3 rounded-2xl border transition cursor-pointer flex flex-col items-center gap-1 ${
+                className={`p-3 rounded-xl border transition cursor-pointer flex flex-col items-center gap-1 ${
                   activeLevel === 2
-                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-md'
+                    ? 'bg-emerald-600 text-white border-emerald-600'
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                 }`}
               >
@@ -168,9 +163,9 @@ export function ManagerTransferDSSView({
 
               <button
                 onClick={() => setActiveLevel(3)}
-                className={`p-3 rounded-2xl border transition cursor-pointer flex flex-col items-center gap-1 ${
+                className={`p-3 rounded-xl border transition cursor-pointer flex flex-col items-center gap-1 ${
                   activeLevel === 3
-                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-md'
+                    ? 'bg-emerald-600 text-white border-emerald-600'
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                 }`}
               >
@@ -181,9 +176,9 @@ export function ManagerTransferDSSView({
 
               <button
                 onClick={() => setActiveLevel(4)}
-                className={`p-3 rounded-2xl border transition cursor-pointer flex flex-col items-center gap-1 ${
+                className={`p-3 rounded-xl border transition cursor-pointer flex flex-col items-center gap-1 ${
                   activeLevel === 4
-                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-md'
+                    ? 'bg-emerald-600 text-white border-emerald-600'
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                 }`}
               >
@@ -194,9 +189,9 @@ export function ManagerTransferDSSView({
 
               <button
                 onClick={() => setActiveLevel(5)}
-                className={`p-3 rounded-2xl border transition cursor-pointer flex flex-col items-center gap-1 ${
+                className={`p-3 rounded-xl border transition cursor-pointer flex flex-col items-center gap-1 ${
                   activeLevel === 5
-                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-md'
+                    ? 'bg-emerald-600 text-white border-emerald-600'
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                 }`}
               >
@@ -235,12 +230,13 @@ export function ManagerTransferDSSView({
                     <div className="h-60">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={satisfactionComparisonData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
-                          <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                          <XAxis dataKey="category" tick={{ fontSize: 11, fontWeight: 'bold' }} />
-                          <YAxis domain={[0, 5]} tick={{ fontSize: 11 }} />
+                          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                          <XAxis dataKey="category" tick={{ fontSize: 11, fontWeight: 'bold', fill: '#64748b' }} />
+                          <YAxis domain={[0, 5]} tick={{ fontSize: 11, fill: '#64748b' }} />
                           <Tooltip
+                            cursor={{ fill: '#f8fafc' }}
                             formatter={(value: any) => [`${value} از ۵`, 'شاخص رضایت']}
-                            contentStyle={{ direction: 'rtl', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold' }}
+                            contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', direction: 'rtl', textAlign: 'right', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold' }}
                           />
                           <Bar dataKey="score" radius={[8, 8, 0, 0]}>
                             {satisfactionComparisonData.map((entry, index) => (
@@ -318,12 +314,13 @@ export function ManagerTransferDSSView({
                       data={regressionFactorsData}
                       margin={{ top: 10, right: 30, left: 40, bottom: 10 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                      <XAxis type="number" domain={[-0.5, 0.4]} tick={{ fontSize: 11 }} />
-                      <YAxis dataKey="factor" type="category" width={180} tick={{ fontSize: 11, fontWeight: 'bold' }} />
+                      <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f1f5f9" />
+                      <XAxis type="number" domain={[-0.5, 0.4]} tick={{ fontSize: 11, fill: '#64748b' }} />
+                      <YAxis dataKey="factor" type="category" width={180} tick={{ fontSize: 11, fontWeight: 'bold', fill: '#475569' }} />
                       <Tooltip
+                        cursor={{ fill: '#f8fafc' }}
                         formatter={(value: any) => [`ضریب Beta: ${value}`, 'میزان تأثیر علّی']}
-                        contentStyle={{ direction: 'rtl', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold' }}
+                        contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', direction: 'rtl', textAlign: 'right', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold' }}
                       />
                       <Bar dataKey="beta" radius={[4, 4, 4, 4]}>
                         {regressionFactorsData.map((entry, index) => (
@@ -367,14 +364,14 @@ export function ManagerTransferDSSView({
               {/* Table of Provinces from Slide 8 */}
               <div className="overflow-x-auto">
                 <table className="w-full text-right text-xs">
-                  <thead className="bg-slate-900 text-white font-black">
+                  <thead className="bg-slate-50 text-slate-700 font-black border-b border-slate-200">
                     <tr>
-                      <th className="p-3.5 rounded-tr-2xl">استان</th>
+                      <th className="p-3.5">استان</th>
                       <th className="p-3.5 text-center">زمان انتقال (روز)</th>
                       <th className="p-3.5 text-center">شاخص رضایت (۱-۵)</th>
                       <th className="p-3.5 text-center">نرخ شکایت (٪)</th>
                       <th className="p-3.5 text-center">نرخ ترک خدمت (٪)</th>
-                      <th className="p-3.5 rounded-tl-2xl">یافته کیفی و الگوی موفق</th>
+                      <th className="p-3.5">یافته کیفی و الگوی موفق</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 font-medium">
@@ -445,12 +442,13 @@ export function ManagerTransferDSSView({
                         data={RANDOM_FOREST_FEATURE_IMPORTANCE}
                         margin={{ top: 10, right: 20, left: 40, bottom: 10 }}
                       >
-                        <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                        <XAxis type="number" domain={[0, 40]} tick={{ fontSize: 11 }} />
-                        <YAxis dataKey="feature" type="category" width={150} tick={{ fontSize: 10, fontWeight: 'bold' }} />
+                        <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f1f5f9" />
+                        <XAxis type="number" domain={[0, 40]} tick={{ fontSize: 11, fill: '#64748b' }} />
+                        <YAxis dataKey="feature" type="category" width={150} tick={{ fontSize: 10, fontWeight: 'bold', fill: '#475569' }} />
                         <Tooltip
+                          cursor={{ fill: '#f8fafc' }}
                           formatter={(val: any) => [`${val}٪`, 'وزن اهمیت']}
-                          contentStyle={{ direction: 'rtl', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold' }}
+                          contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', direction: 'rtl', textAlign: 'right', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold' }}
                         />
                         <Bar dataKey="importance" radius={[4, 4, 4, 4]}>
                           {RANDOM_FOREST_FEATURE_IMPORTANCE.map((entry, index) => (
@@ -522,11 +520,11 @@ export function ManagerTransferDSSView({
               {/* Prescriptive Policy Matrix (Slide 10) */}
               <div className="overflow-x-auto">
                 <table className="w-full text-right text-xs">
-                  <thead className="bg-slate-900 text-white font-black">
+                  <thead className="bg-slate-50 text-slate-700 font-black border-b border-slate-200">
                     <tr>
-                      <th className="p-3.5 rounded-tr-2xl">سطح ریسک فرد</th>
+                      <th className="p-3.5">سطح ریسک فرد</th>
                       <th className="p-3.5">اقدام پیشنهادی تجویزی DSS</th>
-                      <th className="p-3.5 text-center rounded-tl-2xl">هزینه مداخله (میلیون تومان)</th>
+                      <th className="p-3.5 text-center">هزینه مداخله (میلیون تومان)</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 font-medium">
@@ -571,13 +569,13 @@ export function ManagerTransferDSSView({
               </div>
 
               {/* Interactive Budget Allocation Simulator (Slide 10) */}
-              <div className="p-5 bg-gradient-to-r from-indigo-50 via-slate-50 to-emerald-50 rounded-2xl border border-indigo-200 space-y-4">
+              <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-black text-xs text-indigo-950 flex items-center gap-2">
-                    <Sliders className="w-4 h-4 text-indigo-600" />
+                  <h4 className="font-black text-xs text-slate-900 flex items-center gap-2">
+                    <Sliders className="w-4 h-4 text-emerald-600" />
                     شبیه‌ساز هوشمند بازدهی بودجه فراجا (تخصیص مسکن vs مزایای نقدی):
                   </h4>
-                  <span className="text-xs font-mono font-black text-indigo-700 bg-white px-3 py-1 rounded-lg border border-indigo-200">
+                  <span className="text-xs font-mono font-black text-emerald-700 bg-white px-3 py-1 rounded-lg border border-slate-200">
                     سهم مسکن: {budgetAllocationHousing}٪ | سهم مزایا: {100 - budgetAllocationHousing}٪
                   </span>
                 </div>
@@ -589,7 +587,7 @@ export function ManagerTransferDSSView({
                     max={90}
                     value={budgetAllocationHousing}
                     onChange={(e) => setBudgetAllocationHousing(Number(e.target.value))}
-                    className="w-full h-2 bg-slate-300 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+                    className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600"
                   />
                   <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
                     <span>تمرکز بیشتر بر مزایای نقدی (بازدهی کمتر)</span>

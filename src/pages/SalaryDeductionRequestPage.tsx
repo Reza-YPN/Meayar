@@ -8,104 +8,113 @@ export function SalaryDeductionRequestPage() {
   const [accepted, setAccepted] = useState(false);
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-6xl mx-auto py-2 sm:py-4 space-y-5 text-right animate-in fade-in duration-200" dir="rtl">
       {/* Header */}
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="flex-1 w-full relative pt-8 md:pt-0">
-          <Link to="/service-desk" className="absolute left-0 top-0 md:top-1/2 md:-translate-y-1/2 p-2 hover:bg-slate-100 rounded-lg transition-colors text-slate-800">
-            <ArrowRight className="w-5 h-5" />
+      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6">
+        <div className="flex items-center justify-between mb-6">
+          <Link
+            to="/service-desk"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition"
+          >
+            <ArrowRight className="w-4 h-4" />
+            بازگشت به میز خدمت
           </Link>
-          <div className="flex flex-col items-center justify-center">
-            <h2 className="text-xl font-bold text-slate-800 text-center">
-              درخواست نامه کسر از حقوق
-            </h2>
-            
-            {/* Progress Stepper */}
-            <div className="flex items-center justify-center w-full max-w-2xl mt-8 relative">
-              <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-slate-200 -z-10 -translate-y-1/2"></div>
-              
-              <div className="flex-1 flex flex-col items-center gap-2 bg-white px-2">
-                {step >= 1 ? <CheckCircle2 className="w-6 h-6 text-indigo-600 bg-white" /> : <Circle className="w-6 h-6 text-slate-300 bg-white" />}
-                <span className={`text-sm font-medium ${step >= 1 ? 'text-indigo-600' : 'text-slate-500'}`}>۱. پرکردن فرم</span>
-              </div>
-              
-              <div className="flex-1 flex flex-col items-center gap-2 bg-white px-2">
-                {step >= 2 ? <CheckCircle2 className="w-6 h-6 text-indigo-600 bg-white" /> : <Circle className="w-6 h-6 text-slate-300 bg-white" />}
-                <span className={`text-sm font-medium ${step >= 2 ? 'text-indigo-600' : 'text-slate-500'}`}>۲. اعلام رضایت</span>
-              </div>
-              
-              <div className="flex-1 flex flex-col items-center gap-2 bg-white px-2">
-                {step >= 3 ? <CheckCircle2 className="w-6 h-6 text-indigo-600 bg-white" /> : <Circle className="w-6 h-6 text-slate-300 bg-white" />}
-                <span className={`text-sm font-medium ${step >= 3 ? 'text-indigo-600' : 'text-slate-500'}`}>۳. ثبت نهایی</span>
-              </div>
+          <h1 className="text-lg sm:text-xl font-bold text-slate-900">
+            درخواست نامه کسر از حقوق
+          </h1>
+          <div className="w-24 hidden sm:block" />
+        </div>
+
+        {/* Stepper */}
+        <div className="flex items-center justify-center w-full max-w-2xl mx-auto relative">
+          <div className="absolute top-3 left-0 right-0 h-0.5 bg-slate-200 -z-10" />
+          {[
+            { num: 1, label: "۱. تکمیل فرم" },
+            { num: 2, label: "۲. اعلام رضایت" },
+            { num: 3, label: "۳. ثبت نهایی" },
+          ].map((s) => (
+            <div key={s.num} className="flex-1 flex flex-col items-center gap-1.5 bg-white px-2">
+              {step >= s.num ? (
+                <CheckCircle2 className="w-6 h-6 text-emerald-600 bg-white" />
+              ) : (
+                <Circle className="w-6 h-6 text-slate-300 bg-white" />
+              )}
+              <span className={`text-xs font-bold ${step >= s.num ? "text-emerald-700" : "text-slate-400"}`}>
+                {s.label}
+              </span>
             </div>
-          </div>
+          ))}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-        {/* Right Form Container */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-8 min-h-[500px] flex flex-col justify-between">
-          
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 flex flex-col justify-between">
           {step === 1 && (
-            <div className="space-y-6">
-              <h3 className="font-bold text-slate-800 text-lg mb-6">
-                فرم زیر را جهت ثبت درخواست لطفا پر کنید:
+            <div className="space-y-5">
+              <h3 className="font-bold text-slate-900 text-base">
+                اطلاعات تسهیلات و کسر از حقوق
               </h3>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-bold text-slate-800 block mb-2">نام بانک</label>
-                  <select className="w-full bg-white border border-slate-300 rounded-md py-3 px-3 text-sm appearance-none outline-none focus:border-indigo-500">
-                    <option>انتخاب</option>
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">نام بانک</label>
+                  <select className="w-full bg-slate-50/70 border border-slate-200 rounded-xl py-2.5 px-3 text-xs outline-none focus:bg-white focus:border-emerald-500">
+                    <option>بانک سپه</option>
+                    <option>بانک قرض‌الحسنه مهر</option>
+                    <option>بانک ملی ایران</option>
                   </select>
                 </div>
                 <div>
-                  <label className="text-sm font-bold text-slate-800 block mb-2">شعبه</label>
-                  <select className="w-full bg-white border border-slate-300 rounded-md py-3 px-3 text-sm appearance-none outline-none focus:border-indigo-500">
-                    <option>انتخاب</option>
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">شعبه</label>
+                  <select className="w-full bg-slate-50/70 border border-slate-200 rounded-xl py-2.5 px-3 text-xs outline-none focus:bg-white focus:border-emerald-500">
+                    <option>شعبه مرکزی تهران</option>
+                    <option>شعبه میدان ونک</option>
                   </select>
                 </div>
               </div>
-              
+
               <div>
-                <label className="text-sm font-bold text-slate-800 block mb-2">نوع وام</label>
-                <select className="w-full bg-white border border-slate-300 rounded-md py-3 px-3 text-sm appearance-none outline-none focus:border-indigo-500">
-                  <option>انتخاب</option>
+                <label className="text-xs font-bold text-slate-700 block mb-1.5">نوع وام</label>
+                <select className="w-full bg-slate-50/70 border border-slate-200 rounded-xl py-2.5 px-3 text-xs outline-none focus:bg-white focus:border-emerald-500">
+                  <option>وام ضروری پرسنلی</option>
+                  <option>وام ودیعه مسکن</option>
+                  <option>تسهیلات ازدواج و فرزندآوری</option>
                 </select>
               </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-bold text-slate-800 block mb-2">مبلغ قسط ماهیانه</label>
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">مبلغ قسط ماهیانه (ریال)</label>
                   <input
                     type="text"
-                    placeholder="مبلغ قسط ماهیانه را به ریال بنویسید."
-                    className="w-full bg-white border border-slate-300 rounded-md py-3 px-3 text-sm outline-none focus:border-indigo-500 placeholder-slate-400"
+                    placeholder="مبلغ را به ریال بنویسید"
+                    className="w-full bg-slate-50/70 border border-slate-200 rounded-xl py-2.5 px-3 text-xs outline-none focus:bg-white focus:border-emerald-500"
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-bold text-slate-800 block mb-2">مدت بازپرداخت</label>
-                  <select className="w-full bg-white border border-slate-300 rounded-md py-3 px-3 text-sm appearance-none outline-none focus:border-indigo-500">
-                    <option>انتخاب</option>
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">مدت بازپرداخت</label>
+                  <select className="w-full bg-slate-50/70 border border-slate-200 rounded-xl py-2.5 px-3 text-xs outline-none focus:bg-white focus:border-emerald-500">
+                    <option>۳۶ ماهه</option>
+                    <option>۶۰ ماهه</option>
                   </select>
                 </div>
               </div>
-              
+
               <div>
-                <label className="text-sm font-bold text-slate-800 block mb-2">تاریخ شروع کسر از حقوق</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1.5">تاریخ شروع کسر از حقوق</label>
                 <div className="relative">
-                  <select className="w-full bg-white border border-slate-300 rounded-md py-3 px-3 pr-10 text-sm appearance-none outline-none focus:border-indigo-500">
-                    <option>انتخاب</option>
+                  <select className="w-full bg-slate-50/70 border border-slate-200 rounded-xl py-2.5 px-3 pr-9 text-xs appearance-none outline-none focus:bg-white focus:border-emerald-500">
+                    <option>شهریور ۱۴۰۵</option>
+                    <option>مهر ۱۴۰۵</option>
                   </select>
-                  <Calendar className="w-5 h-5 text-slate-600 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Calendar className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
               </div>
-              
-              <div className="pt-6 flex justify-end">
-                <button 
+
+              <div className="pt-4 flex justify-end">
+                <button
                   onClick={() => setStep(2)}
-                  className="bg-[#6B78C2] hover:bg-indigo-600 text-white px-8 py-2.5 rounded-md text-sm font-medium transition"
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white px-7 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer"
                 >
                   مرحله بعدی
                 </button>
@@ -114,86 +123,86 @@ export function SalaryDeductionRequestPage() {
           )}
 
           {step === 2 && (
-            <div className="space-y-6 h-full flex flex-col">
-              <h3 className="font-bold text-slate-800 text-lg mb-6 leading-relaxed">
-                اعلام رضایت کارمند مبنی بر اجازه به کارفرما برای کسر مبلغ اقساط از حقوق ماهیانه:
+            <div className="space-y-6 flex-1 flex flex-col">
+              <h3 className="font-bold text-slate-900 text-base leading-relaxed">
+                اعلام رضایت کارمند جهت کسر اقساط از حقوق ماهیانه
               </h3>
-              
-              <p className="text-slate-700 text-sm leading-loose text-justify mb-8">
+
+              <p className="text-slate-600 text-xs leading-loose text-justify">
                 بدین‌وسیله اینجانب با اطلاع و رضایت کامل، درخواست تنظیم نامه کسر از حقوق با اطلاعات ذکر شده می‌نمایم.
-                بدیهی است سازمان مجاز است تا زمان تسویه کامل وام، در صورت عدم بازپرداخت و درخواست بانک، مبالغ اقساط را از حقوق اینجانب کسر و به حساب آن بانک واریز نماید.
+                سازمان مجاز است تا زمان تسویه کامل وام، در صورت درخواست بانک عامل، مبالغ اقساط را از حقوق اینجانب کسر و به حساب آن بانک واریز نماید.
               </p>
-              
-              <div className="flex items-center gap-3 mb-auto">
-                <input 
-                  type="checkbox" 
-                  id="accept" 
-                  className="w-5 h-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+
+              <label className="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  className="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
                   checked={accepted}
                   onChange={(e) => setAccepted(e.target.checked)}
                 />
-                <label htmlFor="accept" className="text-sm font-bold text-slate-800 cursor-pointer select-none">
-                  با موارد فوق موافق هستم.
-                </label>
-              </div>
-              
-              <div className="pt-6 flex justify-end gap-3 mt-auto">
-                <button 
+                <span className="text-xs font-bold text-slate-800">
+                  موارد فوق را مطالعه نموده و تایید می‌نمایم.
+                </span>
+              </label>
+
+              <div className="pt-4 flex justify-end gap-2.5 mt-auto">
+                <button
                   onClick={() => setStep(1)}
-                  className="border border-[#6B78C2] text-[#6B78C2] hover:bg-slate-50 px-8 py-2.5 rounded-md text-sm font-medium transition flex items-center justify-center gap-2"
+                  className="border border-slate-200 text-slate-700 hover:bg-slate-50 px-5 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer"
                 >
-                  <ArrowRight className="w-4 h-4" /> مرحله قبل
+                  مرحله قبل
                 </button>
-                <button 
+                <button
                   disabled={!accepted}
                   onClick={() => setStep(3)}
-                  className={`px-8 py-2.5 rounded-md text-sm font-medium transition ${accepted ? 'bg-[#6B78C2] hover:bg-indigo-600 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}
+                  className={`px-7 py-2.5 rounded-xl text-xs font-bold transition ${
+                    accepted
+                      ? "bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
+                      : "bg-slate-100 text-slate-400 cursor-not-allowed"
+                  }`}
                 >
-                  مرحله بعدی
+                  ثبت نهایی درخواست
                 </button>
               </div>
             </div>
           )}
-          
+
           {step === 3 && (
-            <div className="space-y-6 h-full flex flex-col items-center justify-center text-center py-6">
-              <div className="w-24 h-24 bg-green-100 text-green-500 rounded-full flex items-center justify-center animate-bounce shadow-md mb-4">
-                <CheckCircle2 className="w-14 h-14" />
+            <div className="space-y-5 flex-1 flex flex-col items-center justify-center text-center py-6">
+              <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center">
+                <CheckCircle2 className="w-9 h-9" />
               </div>
-              
-              <div className="space-y-2 max-w-lg mb-8">
-                <h3 className="text-2xl font-black text-slate-800">
-                  درخواست شما ثبت شد.
-                </h3>
-                <p className="text-slate-500 text-sm leading-relaxed">
-                  در صفحه لیست درخواست‌ها می‌توانید درخواست خود را پیگیری کنید.
+
+              <div className="space-y-1.5 max-w-md">
+                <h3 className="text-xl font-bold text-slate-900">درخواست شما ثبت شد</h3>
+                <p className="text-slate-500 text-xs leading-relaxed">
+                  در صفحه فهرست درخواست‌های میز خدمت می‌توانید وضعیت تایید و صدور گواهی را پیگیری کنید.
                 </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-4 w-full max-w-md">
+              <div className="flex flex-col sm:flex-row gap-3 w-full max-w-sm pt-2">
                 <Link
                   to="/service-desk/requests"
-                  className="flex-1 bg-[#4455A5] hover:bg-indigo-700 text-white text-sm font-semibold py-3 px-6 rounded-lg transition shadow-sm text-center"
+                  className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-5 rounded-xl transition text-center"
                 >
-                  لیست درخواست‌ها
+                  فهرست درخواست‌ها
                 </Link>
                 <Link
                   to="/service-desk"
-                  className="flex-1 border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold py-3 px-6 rounded-lg transition text-center"
+                  className="flex-1 border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold py-2.5 px-5 rounded-xl transition text-center"
                 >
-                  لیست خدمات قابل ارائه
+                  بازگشت به خدمات
                 </Link>
               </div>
             </div>
           )}
         </div>
 
-        {/* Left Image Container */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden h-[500px]">
-          <img 
-            src={deductionIllustration} 
-            alt="کسر از حقوق" 
-            className="w-full h-full object-cover grayscale-[30%] opacity-90"
+        <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden min-h-[380px]">
+          <img
+            src={deductionIllustration}
+            alt="کسر از حقوق"
+            className="w-full h-full object-cover"
           />
         </div>
       </div>

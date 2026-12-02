@@ -1,31 +1,20 @@
 import React, { useState, useMemo } from 'react';
 import {
-  Award,
   ArrowLeft,
   ArrowRight,
-  Briefcase,
-  Layers,
-  CheckCircle2,
-  Filter,
   Search,
-  Sparkles,
   Target,
-  ShieldCheck,
-  Star,
-  Users,
-  Compass,
-  Building2,
-  ChevronDown
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import {
   competencyService,
-  Job,
   Duty,
   Competency,
   CompetencyLevel,
-  CompetencyType,
-  ProficiencyLevel
+  ProficiencyLevel,
 } from '../../services/competencyService';
+import { cn } from '../../lib/utils';
 
 interface SimpleExtractedCompetenciesStepProps {
   selectedJobId: string;
@@ -35,19 +24,19 @@ interface SimpleExtractedCompetenciesStepProps {
   readOnly?: boolean;
 }
 
-const PROFICIENCY_NAMES: Record<ProficiencyLevel, { label: string; desc: string; color: string }> = {
-  1: { label: 'سطح ۱ (مقدماتی)', desc: 'آشنایی اولیه، تحت هدایت مستقیم', color: 'bg-slate-100 text-slate-700 border-slate-300' },
-  2: { label: 'سطح ۲ (در حال توسعه)', desc: 'اجرای روتین، نیازمند نظارت دوره‌ای', color: 'bg-amber-50 text-amber-800 border-amber-300' },
-  3: { label: 'سطح ۳ (تسلط پایه)', desc: 'اجرای استاندارد و مستقل وظایف', color: 'bg-teal-50 text-teal-800 border-teal-300' },
-  4: { label: 'سطح ۴ (تسلط کامل)', desc: 'عملکرد پیشرفته، حل مسائل غیرمترقبه', color: 'bg-blue-50 text-blue-800 border-blue-300' },
-  5: { label: 'سطح ۵ (خبرگی و الگو)', desc: 'مرجع علمی، الگوی عملیاتی و مربی', color: 'bg-purple-50 text-purple-800 border-purple-300' },
+const PROFICIENCY_NAMES: Record<ProficiencyLevel, string> = {
+  1: 'سطح ۱ · مقدماتی',
+  2: 'سطح ۲ · در حال توسعه',
+  3: 'سطح ۳ · تسلط پایه',
+  4: 'سطح ۴ · تسلط کامل',
+  5: 'سطح ۵ · خبرگی و الگو',
 };
 
-const LEVEL_LABELS: Record<CompetencyLevel, { label: string; icon: string }> = {
-  individual: { label: 'سطح فردی (مهارت و انگیزه)', icon: '👤' },
-  team: { label: 'سطح تیمی (هماهنگی و هم‌افزایی)', icon: '👥' },
-  organizational: { label: 'سطح سازمانی (قوانین و فرآیند)', icon: '🏛️' },
-  social: { label: 'سطح اجتماعی (تکریم و رضایت عمومی)', icon: '🤝' },
+const LEVEL_LABELS: Record<CompetencyLevel, string> = {
+  individual: 'سطح فردی',
+  team: 'سطح تیمی',
+  organizational: 'سطح سازمانی',
+  social: 'سطح اجتماعی',
 };
 
 export function SimpleExtractedCompetenciesStep({
@@ -55,11 +44,11 @@ export function SimpleExtractedCompetenciesStep({
   onSelectJob,
   onNextStep,
   onPrevStep,
-  readOnly = false,
 }: SimpleExtractedCompetenciesStepProps) {
   const jobs = useMemo(() => competencyService.getJobs(), []);
   const [filterType, setFilterType] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
 
   const currentJob = useMemo(() => {
     return jobs.find((j) => j.id === selectedJobId) || jobs[0] || null;
@@ -77,63 +66,51 @@ export function SimpleExtractedCompetenciesStep({
 
   const filteredCompetencies = useMemo(() => {
     return rawCompetencies.filter((c) => {
+      const q = searchQuery.toLowerCase();
       const matchSearch =
-        c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (c.description && c.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (c.evaluationCriteria && c.evaluationCriteria.toLowerCase().includes(searchQuery.toLowerCase()));
+        c.title.toLowerCase().includes(q) ||
+        (c.description && c.description.toLowerCase().includes(q)) ||
+        (c.evaluationCriteria && c.evaluationCriteria.toLowerCase().includes(q));
       const matchType = filterType === 'all' || c.type === filterType;
       return matchSearch && matchType;
     });
   }, [rawCompetencies, searchQuery, filterType]);
 
+  const toggleItem = (id: string) => {
+    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const toggleAll = (expand: boolean) => {
+    const next: Record<string, boolean> = {};
+    filteredCompetencies.forEach((c) => {
+      next[c.id] = expand;
+    });
+    setExpandedIds(next);
+  };
+
+  const typeLabel = (type: Competency['type']) =>
+    type === 'core' ? 'محوری' : type === 'specialized' ? 'تخصصی' : 'عمومی';
+
   return (
-    <div className="space-y-6">
-      {/* Introduction Banner */}
-      <div className="bg-linear-to-r from-purple-950 via-indigo-950 to-slate-900 rounded-3xl p-6 text-white shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 text-purple-200 text-xs font-bold border border-purple-400/30">
-            <Award className="w-3.5 h-3.5" />
-            <span>گام دوم از فرآیند سه‌گانه ارزیابی عملکرد</span>
+    <div className="space-y-5">
+      {/* Clean Job Picker & Stats Strip */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+        <div className="space-y-0.5">
+          <div className="flex items-center gap-2 text-xs text-slate-500">
+            <span>گام دوم · شایستگی‌های استخراج‌شده از {duties.length} وظیفه</span>
+            <span aria-hidden="true">·</span>
+            <span className="font-bold text-emerald-700 tabular-nums">{rawCompetencies.length} شایستگی</span>
           </div>
-          <h2 className="text-xl font-black">شایستگی‌های استخراج‌شده از شرح وظایف شغل</h2>
-          <p className="text-xs text-purple-200/90 max-w-2xl leading-relaxed">
-            در این مرحله، تمامی شایستگی‌های رفتاری، دانشی و تخصصی که مستقیماً از دل شرح وظایف مصوب شغل استخراج شده‌اند با سطح تسلط استاندارد و معیارهای سنجش شفاف ارائه گردیده‌اند.
-          </p>
+          <h2 className="text-base font-black text-slate-900">
+            {currentJob?.title}
+          </h2>
         </div>
 
-        <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15 text-center min-w-[150px] shrink-0">
-          <span className="text-[11px] font-bold text-slate-300 block">شایستگی‌های این شغل</span>
-          <span className="text-2xl font-black text-white mt-1 block">{rawCompetencies.length}</span>
-          <span className="text-[10px] text-purple-300 font-bold block mt-0.5">استخراج شده از {duties.length} وظیفه</span>
-        </div>
-      </div>
-
-      {/* Contextual Job Switcher Bar */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-4 md:p-5 shadow-2xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3 w-full md:w-auto">
-          <div className="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-600 flex items-center justify-center shrink-0">
-            <Briefcase className="w-5 h-5" />
-          </div>
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">شغل انتخاب شده:</span>
-              <span className="text-xs font-mono font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
-                {currentJob?.code || currentJob?.id}
-              </span>
-            </div>
-            <h3 className="text-sm md:text-base font-black text-slate-900">
-              {currentJob?.title}
-            </h3>
-          </div>
-        </div>
-
-        {/* Quick Job Switch Dropdown */}
-        <div className="flex items-center gap-3 w-full md:w-auto self-end md:self-auto">
-          <span className="text-xs text-slate-500 font-bold shrink-0">تغییر شغل:</span>
+        <div className="flex items-center gap-2.5 flex-wrap">
           <select
             value={currentJob?.id || ''}
             onChange={(e) => onSelectJob(e.target.value)}
-            className="w-full md:w-64 bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold rounded-2xl py-2.5 px-3 focus:outline-none focus:border-indigo-500"
+            className="w-full sm:w-64 bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl py-2 px-3 focus:outline-none focus:border-emerald-500"
           >
             {jobs.map((job) => (
               <option key={job.id} value={job.id}>
@@ -144,185 +121,174 @@ export function SimpleExtractedCompetenciesStep({
         </div>
       </div>
 
-      {/* Search and Filters Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200/90 p-3 shadow-2xs">
-        <div className="relative w-full sm:w-72">
-          <Search className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            placeholder="جستجوی عنوان شایستگی یا معیار..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-3 pr-10 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-purple-500 bg-slate-50/50"
-          />
+      {/* Filter & Search Toolbar */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 p-4 space-y-4">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+          <div className="relative flex-1 max-w-sm">
+            <Search className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              placeholder="جستجوی شایستگی یا معیار سنجش..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-3 pr-10 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-emerald-500 bg-slate-50/50"
+            />
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap justify-between md:justify-end">
+            <div className="inline-flex items-center gap-1 p-1 bg-slate-100/90 rounded-xl overflow-x-auto">
+              {[
+                { id: 'all', label: `همه (${rawCompetencies.length})` },
+                { id: 'core', label: `محوری (${rawCompetencies.filter((c) => c.type === 'core').length})` },
+                { id: 'specialized', label: `تخصصی (${rawCompetencies.filter((c) => c.type === 'specialized').length})` },
+                { id: 'general', label: `عمومی (${rawCompetencies.filter((c) => c.type === 'general').length})` },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setFilterType(t.id)}
+                  className={cn(
+                    'px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer',
+                    filterType === t.id
+                      ? 'bg-white text-slate-900 shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  )}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-1.5 text-xs">
+              <button
+                type="button"
+                onClick={() => toggleAll(true)}
+                className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
+              >
+                باز کردن همه
+              </button>
+              <button
+                type="button"
+                onClick={() => toggleAll(false)}
+                className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
+              >
+                بستن همه
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
-          <span className="text-xs text-slate-400 font-bold shrink-0">نوع:</span>
-          <button
-            type="button"
-            onClick={() => setFilterType('all')}
-            className={`text-xs font-bold px-3 py-1.5 rounded-xl transition shrink-0 ${
-              filterType === 'all'
-                ? 'bg-purple-600 text-white shadow-xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
-          >
-            همه ({rawCompetencies.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterType('core')}
-            className={`text-xs font-bold px-3 py-1.5 rounded-xl transition shrink-0 ${
-              filterType === 'core'
-                ? 'bg-purple-600 text-white shadow-xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
-          >
-            محوری ({rawCompetencies.filter((c) => c.type === 'core').length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterType('specialized')}
-            className={`text-xs font-bold px-3 py-1.5 rounded-xl transition shrink-0 ${
-              filterType === 'specialized'
-                ? 'bg-purple-600 text-white shadow-xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
-          >
-            تخصصی ({rawCompetencies.filter((c) => c.type === 'specialized').length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterType('general')}
-            className={`text-xs font-bold px-3 py-1.5 rounded-xl transition shrink-0 ${
-              filterType === 'general'
-                ? 'bg-purple-600 text-white shadow-xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
-          >
-            عمومی ({rawCompetencies.filter((c) => c.type === 'general').length})
-          </button>
-        </div>
-      </div>
+        {/* Collapsible Accordion List of Extracted Competencies */}
+        <div className="rounded-xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden">
+          {filteredCompetencies.map((comp, idx) => {
+            const relatedDuty = duties.find((d) => d.id === comp.dutyId);
+            const profLabel = PROFICIENCY_NAMES[comp.proficiencyLevel] || PROFICIENCY_NAMES[3];
+            const levelLabel = LEVEL_LABELS[comp.level] || LEVEL_LABELS.individual;
+            const isOpen = !!expandedIds[comp.id];
 
-      {/* Extracted Competencies Grid / Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {filteredCompetencies.map((comp, idx) => {
-          const relatedDuty = duties.find((d) => d.id === comp.dutyId);
-          const profInfo = PROFICIENCY_NAMES[comp.proficiencyLevel] || PROFICIENCY_NAMES[3];
-          const levelInfo = LEVEL_LABELS[comp.level] || LEVEL_LABELS.individual;
-
-          return (
-            <div
-              key={comp.id}
-              className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-2xs hover:border-purple-300 transition space-y-4 flex flex-col justify-between"
-            >
-              <div className="space-y-3">
-                
-                {/* Header: Badge & Origin Duty */}
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 font-black text-xs flex items-center justify-center shrink-0">
+            return (
+              <div key={comp.id} className="bg-white">
+                <button
+                  type="button"
+                  onClick={() => toggleItem(comp.id)}
+                  className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors cursor-pointer text-right"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-mono font-bold text-xs flex items-center justify-center shrink-0">
                       {idx + 1}
                     </span>
-                    <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
-                      comp.type === 'core'
-                        ? 'bg-rose-100 text-rose-800'
-                        : comp.type === 'specialized'
-                        ? 'bg-indigo-100 text-indigo-800'
-                        : 'bg-teal-100 text-teal-800'
-                    }`}>
-                      {comp.type === 'core' ? 'شایستگی محوری' : comp.type === 'specialized' ? 'شایستگی تخصصی' : 'شایستگی عمومی'}
-                    </span>
+                    <div className="min-w-0">
+                      <h4 className="text-xs sm:text-sm font-black text-slate-900 truncate">
+                        {comp.title}
+                      </h4>
+                      <div className="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5 flex-wrap">
+                        <span>{typeLabel(comp.type)}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{profLabel}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{levelLabel}</span>
+                      </div>
+                    </div>
                   </div>
 
-                  <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-lg border ${profInfo.color}`}>
-                    {profInfo.label}
-                  </span>
-                </div>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span className="text-xs font-mono font-black text-emerald-700 tabular-nums">
+                      هدف {comp.expectedScore}٪
+                    </span>
+                    {isOpen ? (
+                      <ChevronUp className="w-4 h-4 text-slate-400" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 text-slate-400" />
+                    )}
+                  </div>
+                </button>
 
-                {/* Title & Description */}
-                <div>
-                  <h4 className="text-sm font-black text-slate-900 leading-snug">
-                    {comp.title}
-                  </h4>
-                  {comp.description && (
-                    <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                      {comp.description}
-                    </p>
-                  )}
-                </div>
+                {isOpen && (
+                  <div className="px-4 pb-4 pt-2 border-t border-slate-100 bg-slate-50/50 space-y-3 animate-in fade-in duration-150">
+                    {comp.description && (
+                      <p className="text-xs text-slate-600 leading-relaxed pr-9">
+                        {comp.description}
+                      </p>
+                    )}
 
-                {/* Duty Traceability */}
-                {relatedDuty && (
-                  <div className="bg-slate-50 rounded-2xl p-2.5 border border-slate-200/80 text-[11px] text-slate-600 flex items-start gap-2">
-                    <span className="font-bold text-slate-400 shrink-0">استخراج‌شده از وظیفه:</span>
-                    <span className="font-bold text-slate-800 line-clamp-1">{relatedDuty.title}</span>
+                    <div className="mr-9 grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {relatedDuty && (
+                        <div className="bg-white rounded-xl p-3 border border-slate-200/80 text-xs">
+                          <span className="text-[11px] font-bold text-slate-400 block mb-0.5">
+                            استخراج‌شده از وظیفه:
+                          </span>
+                          <span className="font-bold text-slate-800">{relatedDuty.title}</span>
+                        </div>
+                      )}
+
+                      {comp.evaluationCriteria && (
+                        <div className="bg-white rounded-xl p-3 border border-slate-200/80 text-xs flex items-start gap-2">
+                          <Target className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                          <div>
+                            <span className="text-[11px] font-bold text-slate-400 block mb-0.5">
+                              معیار سنجش و رفتار مورد انتظار:
+                            </span>
+                            <span className="font-bold text-slate-800 leading-relaxed">
+                              {comp.evaluationCriteria}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
-
-                {/* Evaluation Criteria */}
-                {comp.evaluationCriteria && (
-                  <div className="bg-purple-50/50 rounded-2xl p-3 border border-purple-200/70 text-xs space-y-1">
-                    <span className="font-black text-purple-900 flex items-center gap-1.5 text-[11px]">
-                      <Target className="w-3.5 h-3.5 text-purple-600" />
-                      معیار سنجش و رفتار مورد انتظار:
-                    </span>
-                    <p className="text-purple-950 font-medium leading-relaxed">
-                      {comp.evaluationCriteria}
-                    </p>
-                  </div>
-                )}
-
               </div>
+            );
+          })}
 
-              {/* Footer Meta: Functional Level & Expected Benchmark Score */}
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                <span className="font-bold text-slate-600">
-                  {levelInfo.icon} {levelInfo.label}
-                </span>
-
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] text-slate-400">حد نصاب قبولی:</span>
-                  <span className="font-black text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200">
-                    {comp.expectedScore}٪
-                  </span>
-                </div>
-              </div>
-
+          {filteredCompetencies.length === 0 && (
+            <div className="text-center py-10 text-slate-400 text-xs">
+              هیچ شایستگی‌ای مطابق با فیلتر یافت نشد.
             </div>
-          );
-        })}
-
-        {filteredCompetencies.length === 0 && (
-          <div className="col-span-2 text-center py-12 bg-white rounded-3xl border border-dashed border-slate-200 text-slate-400 text-xs">
-            هیچ شایستگی‌ای مطابق با فیلتر یافت نشد.
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
-      {/* Stepper Navigation Actions */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-4">
+      {/* Navigation Footer */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
         <button
           type="button"
           onClick={onPrevStep}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer"
         >
           <ArrowRight className="w-4 h-4" />
-          <span>بازگشت به گام اول: شناسنامه و شرح وظایف</span>
+          <span>بازگشت به شرح شغل‌ها</span>
         </button>
 
         <button
           type="button"
           onClick={onNextStep}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-black text-xs shadow-md shadow-purple-600/20 transition cursor-pointer"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition cursor-pointer"
         >
-          <span>رفتن به مرحله ۳: شاخص‌های ارزیابی عملکرد مرتبط</span>
+          <span>مرحله ۳: شاخص‌های ارزیابی عملکرد</span>
           <ArrowLeft className="w-4 h-4" />
         </button>
       </div>
-
     </div>
   );
 }

@@ -1,9 +1,9 @@
-import { FARAJA_FULL_24_PAGES, WALKTHROUGH_PAGES_META, MASTER_GEMINI_PROMPT, WalkthroughPageItem } from '../data/farajaFullWalkthroughPages';
+import { FARAJA_FULL_35_PAGES, WALKTHROUGH_PAGES_META, WalkthroughPageItem } from '../data/farajaFullWalkthroughPages';
 
 export function generateWalkthroughPrintableHtml(selectedChapterId?: string): string {
   const pagesToRender: WalkthroughPageItem[] = selectedChapterId && selectedChapterId !== 'all' && selectedChapterId !== 'pages_plan' && selectedChapterId !== 'gemini_protocol'
-    ? FARAJA_FULL_24_PAGES.filter(p => p.chapterId === selectedChapterId)
-    : FARAJA_FULL_24_PAGES;
+    ? FARAJA_FULL_35_PAGES.filter(p => p.chapterId === selectedChapterId)
+    : FARAJA_FULL_35_PAGES;
 
   const isFullDocument = !selectedChapterId || selectedChapterId === 'all';
 
@@ -12,7 +12,7 @@ export function generateWalkthroughPrintableHtml(selectedChapterId?: string): st
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>سند جامع و شناسنامه ۲۴ صفحه‌ای سامانه معیار فراجا</title>
+  <title>سند جامع و شناسنامه ۳۵ صفحه‌ای سامانه معیار فراجا (نسخه ۵.۰.۰)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -37,9 +37,16 @@ export function generateWalkthroughPrintableHtml(selectedChapterId?: string): st
       font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background-color: #f1f5f9;
       color: var(--text-main);
-      line-height: 1.6;
+      direction: rtl;
+      text-align: right;
+      line-height: 1.7;
+      letter-spacing: 0;
       font-size: 13px;
       -webkit-font-smoothing: antialiased;
+    }
+
+    [dir="ltr"], code, .font-mono {
+      unicode-bidi: isolate;
     }
 
     /* Screen UI Action Bar */
@@ -128,6 +135,8 @@ export function generateWalkthroughPrintableHtml(selectedChapterId?: string): st
       min-height: 297mm;
       position: relative;
       box-sizing: border-box;
+      direction: rtl;
+      text-align: right;
       display: flex;
       flex-direction: column;
       border-bottom: 1px dashed #cbd5e1;
@@ -208,7 +217,10 @@ export function generateWalkthroughPrintableHtml(selectedChapterId?: string): st
         background: #fff;
         color: #000;
         font-size: 10.5pt;
-        line-height: 1.5;
+        line-height: 1.65;
+        letter-spacing: 0;
+        direction: rtl;
+        text-align: right;
       }
 
       .screen-toolbar {
@@ -227,7 +239,7 @@ export function generateWalkthroughPrintableHtml(selectedChapterId?: string): st
         break-after: page !important;
         min-height: 265mm !important;
         height: auto !important;
-        padding: 0 !important;
+        padding: 4mm 2mm !important;
         margin: 0 !important;
         border: none !important;
       }
@@ -243,7 +255,16 @@ export function generateWalkthroughPrintableHtml(selectedChapterId?: string): st
       }
 
       table {
-        page-break-inside: avoid;
+        page-break-inside: auto;
+      }
+
+      thead {
+        display: table-header-group;
+      }
+
+      tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
       }
     }
 
@@ -295,11 +316,11 @@ export function generateWalkthroughPrintableHtml(selectedChapterId?: string): st
   <div class="screen-toolbar">
     <div class="toolbar-title">
       <span>فرماندهی انتظامی جمهوری اسلامی ایران (فراجا)</span>
-      <span class="toolbar-badge">سند جامع ۲۴ صفحه‌ای معیار (نسخه ۳.۲.۰)</span>
+      <span class="toolbar-badge">سند جامع ۳۵ صفحه‌ای معیار (نسخه ۵.۰.۰)</span>
     </div>
     <div class="toolbar-actions">
       <button onclick="window.print()" class="btn btn-primary" title="چاپ مستقیم یا ذخیره به صورت PDF کامل">
-        🖨️ چاپ مستقیم / ذخیره PDF (کل سند)
+        🖨️ چاپ مستقیم / ذخیره PDF (کل سند ۳۵ صفحه‌ای)
       </button>
       <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="btn btn-secondary">
         ⬆️ ابتدای سند
@@ -314,7 +335,7 @@ export function generateWalkthroughPrintableHtml(selectedChapterId?: string): st
       <div class="a4-page">
         <div class="page-header">
           <span class="page-header-title">ستاد کل نیروهای مسلح - فرماندهی انتظامی جمهوری اسلامی ایران (فراجا)</span>
-          <span>معاونت نیروی انسانی | سامانه جامع معیار</span>
+          <span>معاونت نیروی انسانی و پلیس پیشگیری | سامانه جامع معیار و هادی</span>
         </div>
 
         <div class="page-body" style="text-align: center; padding: 20px 0;">
@@ -328,18 +349,18 @@ export function generateWalkthroughPrintableHtml(selectedChapterId?: string): st
             شناسنامه کارکردی و سند راهنمای جامع سامانه معیار فراجا
           </h1>
           <p style="font-size: 13px; font-weight: 700; color: #047857; margin-bottom: 24px;">
-            نسخه ۳.۲.۰ مصوب ستاد کل - ۲۴ صفحه اداری تفکیک‌شده در ۷ بسته پیام
+            نسخه ۵.۰.۰ مصوب ستاد کل (ویرایش آبان ۱۴۰۵) - ۳۵ صفحه اداری تفکیک‌شده در ۸ بسته پیام
           </p>
 
           <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; text-align: right; margin-bottom: 20px; font-size: 11.5px; line-height: 1.8;">
             <p><strong>سازمان متبوع:</strong> ستاد کل نیروهای مسلح - فرماندهی انتظامی جمهوری اسلامی ایران (فراجا)</p>
-            <p><strong>معاونت مجری:</strong> معاونت نیروی انسانی - اداره کل تحول و تعالی سازمانی و ارزیابی شایستگی</p>
-            <p><strong>شماره ابلاغیه:</strong> فراجا/معیار/۱۴۰۵/۳۲۰-ن | سطح طبقه‌بندی: سازمانی - آزاد اداری</p>
-            <p><strong>پوشش جغرافیایی و رده‌ای:</strong> ۳۱ استان کشور، کلیه کلانتری‌ها، پاسگاه‌ها، مرزبانی، آگاهی، راهور، یگان ویژه و فتا</p>
+            <p><strong>معاونت‌های مجری:</strong> معاونت نیروی انسانی، پلیس پیشگیری، تربیت و آموزش و بازرسی کل فراجا</p>
+            <p><strong>شماره ابلاغیه:</strong> فراجا/معیار/۱۴۰۵/۵۰۰-ن | سطح طبقه‌بندی: سازمانی - اداری | متصل به وب‌سرویس سامانه جامع هادی</p>
+            <p><strong>محورهای کلیدی نسخه ۵.۰.۰:</strong> ساختار ۸ بخشی فرهنگ سازمانی، ۴ گام اجرایی فرهنگ‌سازی (همراه با تعلیق موقت گام ۳)، منشور رفتاری فرهنگ شغلی برای ۴۶ شغل، دفترچه PDF فرهنگ، پیش‌نمایش چاپ (Print Preview) و محافظت RTL/Bidi، هوش هیجانی پلیسی، مقایسه دو نیرو، زنجیره ۳ مرحله‌ای شایستگی و بهره‌وری کل عوامل (TFP)</p>
           </div>
 
           <h3 style="font-size: 13px; font-weight: 800; text-align: right; margin-bottom: 8px; color: #0f172a;">
-            جدول ساختار ۲۴ صفحه سند در ۷ پیام هوش مصنوعی Gemini:
+            جدول ساختار ۳۵ صفحه سند در ۸ پیام هوش مصنوعی Gemini:
           </h3>
 
           <table>
@@ -361,8 +382,8 @@ export function generateWalkthroughPrintableHtml(selectedChapterId?: string): st
                 </tr>
               `).join('')}
               <tr style="background: #f1f5f9; font-weight: bold;">
-                <td colspan="2" style="text-align: center;">مجموع صفحات مصوب سند معیار</td>
-                <td style="color: #065f46;">۲۴ صفحه اداری</td>
+                <td colspan="2" style="text-align: center;">مجموع صفحات مصوب سند معیار (نسخه ۵.۰.۰)</td>
+                <td style="color: #065f46;">۳۵ صفحه اداری</td>
                 <td>آماده چاپ یکپارچه یا استفاده پیام‌به‌پیام</td>
               </tr>
             </tbody>
@@ -371,24 +392,24 @@ export function generateWalkthroughPrintableHtml(selectedChapterId?: string): st
           <div style="background: #0f172a; color: #f8fafc; border-radius: 8px; padding: 12px; text-align: right; margin-top: 14px; font-size: 10.5px;">
             <strong style="color: #fbbf24;">مسترپرامپت سیستمی هوش مصنوعی Gemini:</strong>
             <p style="margin-top: 4px; color: #cbd5e1; line-height: 1.5;">
-              «شما مشاور ارشد تحول سیستم‌های سرمایه انسانی و آیین‌نامه‌نویسی در نیروهای مسلح (فراجا) هستید. بر اساس سند ۲۴ صفحه‌ای معیار، پیام‌ها را یک به یک با حداکثر جزئیات رسمی، ماده‌بندی‌شده، بدون خلاصه‌سازی و با جداول ضرایب تدوین نمایید.»
+              «شما مشاور ارشد تحول سیستم‌های سرمایه انسانی، مهندسی فرهنگ سازمانی و ارزیابی شایستگی و بهره‌وری در نیروهای مسلح (فراجا) هستید. بر اساس سند ۳۵ صفحه‌ای معیار (نسخه ۵.۰.۰)، پیام‌ها را یک به یک با حداکثر جزئیات رسمی، ماده‌بندی‌شده، بدون خلاصه‌سازی و با جداول ضرایب و راهنمای گام‌به‌گام کاربری تدوین نمایید.»
             </p>
           </div>
         </div>
 
         <div class="page-footer">
-          <span>سامانه جامع مدیریت عملکرد، شایستگی و آمایش سرزمینی فراجا (معیار)</span>
-          <span>صفحه مقدمه و طرح تفکیک سند</span>
+          <span>سامانه جامع مدیریت عملکرد، شایستگی، بهره‌وری و فرهنگ فراجا (معیار)</span>
+          <span>صفحه مقدمه و طرح تفکیک سند (۳۵ صفحه)</span>
         </div>
       </div>
     ` : ''}
 
-    <!-- RENDER ALL 24 PAGES -->
+    <!-- RENDER ALL 35 PAGES -->
     ${pagesToRender.map(page => `
       <div class="a4-page" id="page-${page.pageNumber}">
         <div class="page-header">
-          <span class="page-header-title">فرماندهی انتظامی جمهوری اسلامی ایران | سامانه معیار (نسخه ۳.۲.۰)</span>
-          <span>صفحه ${page.pageNumber} از ۲۴ | پیام ${page.messageNumber}</span>
+          <span class="page-header-title">فرماندهی انتظامی جمهوری اسلامی ایران | سامانه معیار (نسخه ۵.۰.۰)</span>
+          <span>صفحه ${page.pageNumber} از ۳۵ | پیام ${page.messageNumber}</span>
         </div>
 
         <div class="page-body">
@@ -400,8 +421,8 @@ export function generateWalkthroughPrintableHtml(selectedChapterId?: string): st
         </div>
 
         <div class="page-footer">
-          <span>ستاد کل فراجا - معاونت نیروی انسانی | سامانه جامع معیار</span>
-          <span style="font-weight: bold;">صفحه ${page.pageNumber} از ۲۴</span>
+          <span>ستاد کل فراجا - معاونت نیروی انسانی و پلیس پیشگیری | سامانه جامع معیار و هادی</span>
+          <span style="font-weight: bold;">صفحه ${page.pageNumber} از ۳۵</span>
         </div>
       </div>
     `).join('')}
@@ -409,12 +430,18 @@ export function generateWalkthroughPrintableHtml(selectedChapterId?: string): st
   </div>
 
   <script>
-    // Auto-trigger print if requested via query param
+    // Auto-trigger print after fonts settle if requested via query param
     if (window.location.search.includes('print=true')) {
       window.onload = function() {
-        setTimeout(function() {
-          window.print();
-        }, 500);
+        var triggerPrint = function() {
+          setTimeout(function() { window.print(); }, 450);
+        };
+        if (document.fonts && document.fonts.ready) {
+          Promise.race([document.fonts.ready, new Promise(function(r) { setTimeout(r, 1800); })])
+            .then(triggerPrint).catch(triggerPrint);
+        } else {
+          triggerPrint();
+        }
       };
     }
   </script>

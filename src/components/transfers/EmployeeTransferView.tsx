@@ -81,30 +81,25 @@ export function EmployeeTransferView({ applications, onSubmitApplication }: Prop
 
   return (
     <div className="space-y-6" dir="rtl">
-      {/* Top Banner for Employee */}
-      <div className="bg-gradient-to-l from-indigo-950 via-slate-900 to-slate-800 text-white p-6 rounded-3xl border border-slate-700 shadow-md">
+      {/* Top Header for Employee */}
+      <div className="bg-white p-6 rounded-2xl border border-slate-200/90">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 text-xs font-black px-3 py-1 rounded-lg flex items-center gap-1.5">
-                <Truck className="w-3.5 h-3.5" />
-                میز هوشمند انتقالات پرسنلی
-              </span>
-              <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-black px-3 py-1 rounded-lg">
-                فرماندهی انتظامی جمهوری اسلامی ایران
-              </span>
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 text-xs text-slate-500 font-bold">
+              <Truck className="w-4 h-4 text-emerald-700" />
+              <span>میز هوشمند انتقالات پرسنلی · فرماندهی انتظامی جمهوری اسلامی ایران</span>
             </div>
-            <h2 className="text-xl md:text-2xl font-black text-white">
+            <h2 className="text-xl font-black text-slate-900">
               ثبت و رهگیری هوشمند درخواست انتقال و جابجایی
             </h2>
-            <p className="text-xs md:text-sm text-slate-300 max-w-3xl leading-relaxed font-medium">
+            <p className="text-xs md:text-sm text-slate-500 max-w-3xl leading-relaxed">
               سامانه معیار بر اساس تحلیل داده‌های آماری و هوش مصنوعی، فرایند بررسی درخواست شما را بر پایه شاخص‌های عدالت سازمانی، وضعیت مسکن، مسافت خانوادگی و سوابق عملیاتی تسریع می‌کند.
             </p>
           </div>
 
           <button
             onClick={() => setShowNewModal(true)}
-            className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs md:text-sm font-black px-5 py-3 rounded-2xl shadow-lg hover:shadow-indigo-500/30 transition flex items-center gap-2 shrink-0 cursor-pointer"
+            className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs md:text-sm font-black px-5 py-2.5 rounded-xl transition flex items-center gap-2 shrink-0 cursor-pointer"
           >
             <Send className="w-4 h-4" />
             <span>ثبت درخواست انتقال جدید</span>
@@ -194,7 +189,7 @@ export function EmployeeTransferView({ applications, onSubmitApplication }: Prop
                         <div className={`p-1.5 rounded-lg border ${
                           app.status !== 'submitted'
                             ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                            : 'bg-indigo-600 text-white font-black'
+                            : 'bg-emerald-600 text-white font-black'
                         }`}>
                           ۲. ارزیابی اولیه EWS
                         </div>
@@ -202,7 +197,7 @@ export function EmployeeTransferView({ applications, onSubmitApplication }: Prop
                           ['dss_prescribed', 'commission_approved'].includes(app.status)
                             ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                             : app.status === 'evaluator_review'
-                            ? 'bg-indigo-600 text-white font-black animate-pulse'
+                            ? 'bg-emerald-600 text-white font-black'
                             : 'bg-white text-slate-400 border-slate-200'
                         }`}>
                           ۳. کارشناسی تطابق رده
@@ -211,7 +206,7 @@ export function EmployeeTransferView({ applications, onSubmitApplication }: Prop
                           app.status === 'commission_approved'
                             ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                             : app.status === 'dss_prescribed'
-                            ? 'bg-indigo-600 text-white font-black'
+                            ? 'bg-emerald-600 text-white font-black'
                             : 'bg-white text-slate-400 border-slate-200'
                         }`}>
                           ۴. نسخه تجویزی DSS
@@ -438,7 +433,7 @@ export function EmployeeTransferView({ applications, onSubmitApplication }: Prop
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black shadow-md transition flex items-center gap-1.5 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black transition flex items-center gap-1.5 cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>ثبت نهایی و ارسال به ارزیاب</span>

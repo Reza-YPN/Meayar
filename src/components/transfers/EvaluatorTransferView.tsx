@@ -92,43 +92,38 @@ export function EvaluatorTransferView({
   return (
     <div className="space-y-6" dir="rtl">
       {/* Evaluator Header */}
-      <div className="bg-gradient-to-l from-slate-900 via-indigo-950 to-slate-900 text-white p-6 rounded-3xl border border-slate-700 shadow-md">
+      <div className="bg-white p-6 rounded-2xl border border-slate-200/90">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 text-xs font-black px-3 py-1 rounded-lg flex items-center gap-1.5">
-                <FileCheck className="w-3.5 h-3.5" />
-                کارتابل کارشناسی و ارزیابی شایستگی
-              </span>
-              <span className="bg-slate-800 text-slate-300 border border-slate-700 text-xs font-bold px-3 py-1 rounded-lg">
-                معاونت نیروی انسانی فراجا
-              </span>
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 text-xs text-slate-500 font-bold">
+              <FileCheck className="w-4 h-4 text-emerald-700" />
+              <span>کارتابل کارشناسی و ارزیابی شایستگی · معاونت نیروی انسانی فراجا</span>
             </div>
-            <h2 className="text-xl md:text-2xl font-black text-white">
+            <h2 className="text-xl font-black text-slate-900">
               ارزیابی هوشمند و غربالگری ریسک تقاضاهای جابجایی
             </h2>
-            <p className="text-xs md:text-sm text-slate-300 max-w-3xl leading-relaxed font-medium">
+            <p className="text-xs md:text-sm text-slate-500 max-w-3xl leading-relaxed">
               کارشناس محترم، در این بخش تقاضاهای انتقال بر اساس مدل یادگیری ماشین Random Forest و ضرایب رگرسیونی مرکز تحقیقات فراجا اولویت‌بندی می‌شوند تا بهترین بسته تجویزی پیشگیرانه تعیین گردد.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 bg-slate-800/80 p-1.5 rounded-2xl border border-slate-700 shrink-0">
+          <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/80 shrink-0">
             <button
               onClick={() => setActiveSubTab('applications')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-black transition cursor-pointer ${
+              className={`px-3.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
                 activeSubTab === 'applications'
-                  ? 'bg-indigo-600 text-white shadow-md'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-emerald-600 text-white'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               کارتابل درخواست‌ها ({applications.length})
             </button>
             <button
               onClick={() => setActiveSubTab('ews_table')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-black transition cursor-pointer ${
+              className={`px-3.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
                 activeSubTab === 'ews_table'
-                  ? 'bg-indigo-600 text-white shadow-md'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-emerald-600 text-white'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               جدول هشدار زودهنگام (EWS)
@@ -346,7 +341,7 @@ export function EvaluatorTransferView({
                     </button>
                     <button
                       onClick={handleApproveWithPrescription}
-                      className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-md transition flex items-center gap-1.5 cursor-pointer"
+                      className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs transition flex items-center gap-1.5 cursor-pointer"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       <span>تأیید کارشناسی و ارجاع به کمیسیون عالی</span>

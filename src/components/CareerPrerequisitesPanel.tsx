@@ -97,35 +97,26 @@ export function CareerPrerequisitesPanel({
   return (
     <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden text-right" dir="rtl">
       {/* Panel Top Title Bar */}
-      <div className="p-5 sm:p-6 bg-slate-900 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="p-5 sm:p-6 bg-white border-b border-slate-200/90 text-slate-900 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[11px] font-black bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 px-3 py-0.5 rounded-full flex items-center gap-1">
-              <SlidersHorizontal className="w-3 h-3 text-indigo-400" />
-              پیش‌نیازهای تفکیکی بر اساس شغل انتخابی
-            </span>
-            <span className="text-[11px] font-bold bg-white/10 text-slate-300 px-2.5 py-0.5 rounded-full">
-              {data.levelTitle}
-            </span>
+          <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 font-bold">
+            <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-700" />
+            <span>پیش‌نیازهای تفکیکی بر اساس شغل انتخابی · {data.levelTitle}</span>
             {isCurrent && (
-              <span className="text-[11px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                <Check className="w-3 h-3" /> شغل فعلی شما
-              </span>
+              <span className="text-emerald-700 font-black">· شغل فعلی شما</span>
             )}
             {isTarget && !isCurrent && (
-              <span className="text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                <BookmarkCheck className="w-3 h-3" /> هدف انتخابی فعال
-              </span>
+              <span className="text-amber-700 font-black">· هدف انتخابی فعال</span>
             )}
           </div>
 
-          <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
+          <h3 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
             <span>سمت مورد بررسی:</span>
-            <span className="text-amber-300 underline decoration-indigo-500 underline-offset-4 font-black">
+            <span className="text-emerald-700 font-black">
               {data.roleName}
             </span>
           </h3>
-          <p className="text-xs text-slate-300 line-clamp-2 max-w-3xl">
+          <p className="text-xs text-slate-500 line-clamp-2 max-w-3xl">
             {data.summary}
           </p>
         </div>
@@ -134,16 +125,16 @@ export function CareerPrerequisitesPanel({
         <div className="flex items-center gap-2 w-full md:w-auto shrink-0 justify-end">
           <button
             onClick={() => onOpenDetailModal(data.roleName, data.levelTitle)}
-            className="bg-indigo-600/40 hover:bg-indigo-600 border border-indigo-400/40 text-indigo-200 hover:text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1 cursor-pointer"
+            className="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1 cursor-pointer"
           >
-            <Layers className="w-3.5 h-3.5" />
+            <Layers className="w-3.5 h-3.5 text-emerald-700" />
             <span>مشاهده ماتریس جامع پیش‌نیازها</span>
           </button>
 
           {!isCurrent && !isPassed && (
             <button
               onClick={() => onToggleTarget(data.roleName)}
-              className={`text-xs font-black px-4 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-xs ${
+              className={`text-xs font-black px-4 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer ${
                 isTarget
                   ? "bg-rose-600 hover:bg-rose-700 text-white"
                   : "bg-emerald-600 hover:bg-emerald-700 text-white"
@@ -159,7 +150,7 @@ export function CareerPrerequisitesPanel({
       {/* Role Selector Quick Pills Bar */}
       <div className="p-4 bg-slate-50 border-b border-slate-200/80 flex items-center gap-2 overflow-x-auto scrollbar-none">
         <span className="text-xs font-black text-slate-500 shrink-0 flex items-center gap-1">
-          <Target className="w-3.5 h-3.5 text-indigo-600" />
+          <Target className="w-3.5 h-3.5 text-emerald-600" />
           تغییر سریع شغل جهت بررسی پیش‌نیازها:
         </span>
         {Object.keys(ROLE_PREREQUISITES_DATA).map((roleKey) => {
@@ -174,8 +165,8 @@ export function CareerPrerequisitesPanel({
               }}
               className={`text-xs px-3 py-1.5 rounded-xl font-bold transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer border ${
                 isSelected
-                  ? "bg-[#4455A5] text-white border-indigo-700 shadow-xs"
-                  : "bg-white text-slate-700 hover:bg-slate-100 border-slate-200 hover:border-indigo-300"
+                  ? "bg-emerald-600 text-white border-emerald-600"
+                  : "bg-white text-slate-700 hover:bg-slate-100 border-slate-200 hover:border-emerald-300"
               }`}
             >
               {isTargetRole && !isSelected && (
@@ -251,7 +242,7 @@ export function CareerPrerequisitesPanel({
             onClick={() => setActiveDomainTab("all")}
             className={`px-4 py-2 rounded-xl text-xs font-black transition whitespace-nowrap cursor-pointer border ${
               activeDomainTab === "all"
-                ? "bg-[#4455A5] text-white border-indigo-700 shadow-xs"
+                ? "bg-emerald-600 text-white border-emerald-600"
                 : "bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200"
             }`}
           >
@@ -269,11 +260,11 @@ export function CareerPrerequisitesPanel({
                 onClick={() => setActiveDomainTab(domain.id)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-2 cursor-pointer border ${
                   isActive
-                    ? "bg-[#4455A5] text-white border-indigo-700 shadow-xs"
+                    ? "bg-emerald-600 text-white border-emerald-600"
                     : "bg-white hover:bg-slate-50 text-slate-700 border-slate-200"
                 }`}
               >
-                <DomainIcon className={`w-3.5 h-3.5 ${isActive ? "text-amber-300" : "text-indigo-600"}`} />
+                <DomainIcon className={`w-3.5 h-3.5 ${isActive ? "text-white" : "text-emerald-600"}`} />
                 <span>{domain.title}</span>
                 <span
                   className={`text-[9px] px-1.5 py-0.5 rounded-full font-mono font-bold ${

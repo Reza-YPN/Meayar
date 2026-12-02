@@ -127,7 +127,9 @@ export function ManagerCultureView({ departments, onOpenReport }: ManagerCulture
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 bg-white">
-              {filteredDepts.map((d) => (
+              {[...filteredDepts]
+                .sort((a, b) => b.complianceScore - a.complianceScore)
+                .map((d) => (
                 <tr key={d.id} className="hover:bg-slate-50/80 transition-colors">
                   <td className="py-3.5 px-4 font-black text-slate-900">
                     {d.name}

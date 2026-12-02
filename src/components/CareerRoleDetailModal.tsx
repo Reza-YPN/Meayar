@@ -141,39 +141,38 @@ export function CareerRoleDetailModal({
         className="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[90vh] text-right"
       >
         {/* Modal Header */}
-        <div className="p-5 sm:p-6 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white relative flex-shrink-0">
+        <div className="p-5 sm:p-6 bg-white border-b border-slate-200/90 text-slate-900 relative flex-shrink-0">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1.5 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[10px] font-black bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 px-2.5 py-0.5 rounded-full">
-                  {data.levelTitle}
-                </span>
-                <span className="text-[10px] font-bold bg-white/10 text-slate-300 px-2 py-0.5 rounded-full">
-                  رسته: {data.category}
-                </span>
+              <div className="flex items-center gap-2 flex-wrap text-[11px] font-bold text-slate-500">
+                <span>{data.levelTitle}</span>
+                <span>·</span>
+                <span>رسته: {data.category}</span>
                 {isCurrent && (
-                  <span className="text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full flex items-center gap-1">
-                    <Check className="w-3 h-3 text-emerald-400" /> شغل فعلی شما
-                  </span>
+                  <>
+                    <span>·</span>
+                    <span className="text-emerald-700 font-black">شغل فعلی شما</span>
+                  </>
                 )}
                 {isTarget && !isCurrent && (
-                  <span className="text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full flex items-center gap-1">
-                    <BookmarkCheck className="w-3 h-3 text-amber-400" /> هدف انتخابی شما
-                  </span>
+                  <>
+                    <span>·</span>
+                    <span className="text-amber-700 font-black">هدف انتخابی شما</span>
+                  </>
                 )}
               </div>
 
-              <h2 className="text-lg sm:text-xl font-black text-white leading-tight">
+              <h2 className="text-lg sm:text-xl font-black text-slate-900 leading-tight">
                 {data.roleName}
               </h2>
-              <p className="text-xs text-slate-300 line-clamp-2 max-w-2xl font-normal leading-relaxed">
+              <p className="text-xs text-slate-500 line-clamp-2 max-w-2xl font-normal leading-relaxed">
                 {data.summary}
               </p>
             </div>
 
             <button
               onClick={onClose}
-              className="p-2 hover:bg-white/10 rounded-full text-slate-400 hover:text-white transition-colors flex-shrink-0"
+              className="p-2 hover:bg-slate-100 rounded-xl text-slate-400 hover:text-slate-700 transition-colors flex-shrink-0 cursor-pointer"
               title="بستن"
             >
               <X className="w-5 h-5" />
@@ -181,22 +180,22 @@ export function CareerRoleDetailModal({
           </div>
 
           {/* Quick Metrics Bar in Header */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4 pt-3 border-t border-white/10 text-xs">
-            <div className="bg-white/5 rounded-xl p-2 border border-white/5">
-              <span className="text-[10px] text-slate-400 block font-medium">حداقل امتیاز کارنامه</span>
-              <span className="font-mono font-black text-amber-300 text-sm mt-0.5 block">{data.minScore}+</span>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4 pt-3 border-t border-slate-100 text-xs">
+            <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
+              <span className="text-[10px] text-slate-500 block font-medium">حداقل امتیاز کارنامه</span>
+              <span className="font-mono tabular-nums font-black text-slate-900 text-sm mt-0.5 block">{data.minScore}+</span>
             </div>
-            <div className="bg-white/5 rounded-xl p-2 border border-white/5">
-              <span className="text-[10px] text-slate-400 block font-medium">حداقل سابقه کل</span>
-              <span className="font-mono font-black text-indigo-200 text-sm mt-0.5 block">{data.minExperienceYears} سال</span>
+            <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
+              <span className="text-[10px] text-slate-500 block font-medium">حداقل سابقه کل</span>
+              <span className="font-mono tabular-nums font-black text-slate-900 text-sm mt-0.5 block">{data.minExperienceYears} سال</span>
             </div>
-            <div className="bg-white/5 rounded-xl p-2 border border-white/5">
-              <span className="text-[10px] text-slate-400 block font-medium">درجه سازمانی مورد نیاز</span>
-              <span className="font-bold text-slate-200 text-xs mt-0.5 block truncate">{data.requiredRank}</span>
+            <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
+              <span className="text-[10px] text-slate-500 block font-medium">درجه سازمانی مورد نیاز</span>
+              <span className="font-bold text-slate-800 text-xs mt-0.5 block truncate">{data.requiredRank}</span>
             </div>
-            <div className="bg-white/5 rounded-xl p-2 border border-white/5">
-              <span className="text-[10px] text-slate-400 block font-medium">آمادگی فعلی شما</span>
-              <span className="font-mono font-black text-emerald-400 text-sm mt-0.5 block">{data.currentReadinessPercent}٪</span>
+            <div className="bg-emerald-50/70 rounded-xl p-2.5 border border-emerald-200">
+              <span className="text-[10px] text-emerald-800 block font-medium">آمادگی فعلی شما</span>
+              <span className="font-mono tabular-nums font-black text-emerald-700 text-sm mt-0.5 block">{data.currentReadinessPercent}٪</span>
             </div>
           </div>
         </div>
@@ -238,7 +237,7 @@ export function CareerRoleDetailModal({
               onClick={() => setModalTab("prerequisites")}
               className={`text-xs font-black px-4 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5 border ${
                 modalTab === "prerequisites"
-                  ? "bg-indigo-600 text-white border-indigo-700 shadow-sm"
+                  ? "bg-emerald-600 text-white border-emerald-600"
                   : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200"
               }`}
             >
@@ -251,7 +250,7 @@ export function CareerRoleDetailModal({
               onClick={() => setModalTab("duties")}
               className={`text-xs font-black px-4 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5 border ${
                 modalTab === "duties"
-                  ? "bg-indigo-600 text-white border-indigo-700 shadow-sm"
+                  ? "bg-emerald-600 text-white border-emerald-600"
                   : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200"
               }`}
             >
@@ -264,7 +263,7 @@ export function CareerRoleDetailModal({
               onClick={() => setModalTab("competencies")}
               className={`text-xs font-black px-4 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5 border ${
                 modalTab === "competencies"
-                  ? "bg-indigo-600 text-white border-indigo-700 shadow-sm"
+                  ? "bg-emerald-600 text-white border-emerald-600"
                   : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200"
               }`}
             >
@@ -301,13 +300,13 @@ export function CareerRoleDetailModal({
                           setSelectedDomainId(domain.id);
                           setSelectedDomainItem(null);
                         }}
-                        className={`px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-2 cursor-pointer border ${
+                        className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-2 cursor-pointer border ${
                           isDomainActive
-                            ? "bg-[#4455A5] text-white border-indigo-700 shadow-sm"
+                            ? "bg-emerald-600 text-white border-emerald-600"
                             : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200"
                         }`}
                       >
-                        <DomainIcon className={`w-3.5 h-3.5 ${isDomainActive ? "text-amber-300" : "text-indigo-600"}`} />
+                        <DomainIcon className={`w-3.5 h-3.5 ${isDomainActive ? "text-white" : "text-emerald-600"}`} />
                         <span>{domain.title}</span>
                         <span
                           className={`text-[9px] px-1.5 py-0.5 rounded-full font-mono font-bold ${
@@ -548,24 +547,24 @@ export function CareerRoleDetailModal({
             </div>
           )}
 
-          {/* Career Benefits & Privileges Bento Box */}
-          <div className="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl p-4 sm:p-5 space-y-3">
-            <h4 className="text-xs font-black text-amber-300 flex items-center gap-1.5">
-              <Award className="w-4 h-4 text-amber-400" />
+          {/* Career Benefits & Privileges Box */}
+          <div className="bg-slate-50 text-slate-900 border border-slate-200/90 rounded-2xl p-4 sm:p-5 space-y-3">
+            <h4 className="text-xs font-black text-slate-800 flex items-center gap-1.5">
+              <Award className="w-4 h-4 text-emerald-700" />
               مزایا و امتیازات احراز این سمت در ساختار فراجا:
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <div className="bg-white/5 border border-white/10 rounded-xl p-3">
-                <span className="text-[10px] text-slate-300 block font-medium">افزایش حقوق و گرید</span>
-                <span className="font-bold text-white text-xs mt-1 block">{data.careerBenefits.salaryGradeIncrease}</span>
+              <div className="bg-white border border-slate-200 rounded-xl p-3">
+                <span className="text-[10px] text-slate-500 block font-medium">افزایش حقوق و گرید</span>
+                <span className="font-bold text-slate-900 text-xs mt-1 block">{data.careerBenefits.salaryGradeIncrease}</span>
               </div>
-              <div className="bg-white/5 border border-white/10 rounded-xl p-3">
-                <span className="text-[10px] text-slate-300 block font-medium">سهمیه رفاهی و تسهیلات</span>
-                <span className="font-bold text-white text-xs mt-1 block">{data.careerBenefits.welfareQuotaBonus}</span>
+              <div className="bg-white border border-slate-200 rounded-xl p-3">
+                <span className="text-[10px] text-slate-500 block font-medium">سهمیه رفاهی و تسهیلات</span>
+                <span className="font-bold text-slate-900 text-xs mt-1 block">{data.careerBenefits.welfareQuotaBonus}</span>
               </div>
-              <div className="bg-white/5 border border-white/10 rounded-xl p-3">
-                <span className="text-[10px] text-slate-300 block font-medium">اختیارات و سطح فرماندهی</span>
-                <span className="font-bold text-white text-xs mt-1 block">{data.careerBenefits.commandAuthority}</span>
+              <div className="bg-white border border-slate-200 rounded-xl p-3">
+                <span className="text-[10px] text-slate-500 block font-medium">اختیارات و سطح فرماندهی</span>
+                <span className="font-bold text-slate-900 text-xs mt-1 block">{data.careerBenefits.commandAuthority}</span>
               </div>
             </div>
           </div>

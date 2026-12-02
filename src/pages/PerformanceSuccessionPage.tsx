@@ -1,24 +1,7 @@
-import { FileText, ChevronLeft, ChevronRight, HelpCircle, ShieldCheck, Sparkles, Compass } from "lucide-react";
-import { motion } from "motion/react";
+import { useState, useRef, useMemo } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { SuccessionReadinessPanel } from "../components/SuccessionReadinessPanel";
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: { y: 20, opacity: 0 },
-  visible: {
-    y: 0,
-    opacity: 1,
-  },
-};
+import { PerformancePrintPreviewModal, PrintPreviewButton } from "../components/performance/PerformancePrintPreviewModal";
 
 const CURRENT_COMPETENCIES = [
   { id: 1, title: "قاطعیت و اقتدار", importance: "کم", progress: "خیلی خوب", type: "محوری", indicators: ["درصد تحقق گشت زنی", "مدیریت زمان", "نظم در ورود و خروج"] },
@@ -46,249 +29,174 @@ const FUTURE_COMPETENCIES = [
   { id: 10, title: "توجه به جزئیات", importance: "کم", progress: "خوب", type: "عمومی", indicators: ["دقت در ثبت گزارش", "درصد تحقق گشت زنی", "نظم در ورود و خروج"] },
 ];
 
-function getProgressBadgeStyle(progress: string) {
+function getProgressTone(progress: string) {
   switch (progress) {
     case "خیلی خوب":
-      return "bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]";
     case "خوب":
-      return "bg-[#F0FDF4] text-[#16A34A] border border-[#BBF7D0]";
+      return "text-emerald-700";
     case "قابل قبول":
-      return "bg-[#FEF3C7] text-[#D97706] border border-[#FDE68A]";
-    case "کسب نشده":
-      return "bg-[#F1F5F9] text-[#64748B] border border-[#E2E8F0]";
+      return "text-amber-700";
     case "نیازمند بهبود":
-      return "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]";
     case "بسیار نیاز به تلاش":
-      return "bg-[#FFF1F2] text-[#E11D48] border border-[#FECDD3]";
+      return "text-rose-700";
     default:
-      return "bg-slate-100 text-slate-700";
+      return "text-slate-500";
   }
 }
 
 export function PerformanceSuccessionPage() {
+  const printableRef = useRef<HTMLDivElement>(null);
+  const [isPrintPreviewOpen, setIsPrintPreviewOpen] = useState(false);
+  const [activeGroup, setActiveGroup] = useState<"current" | "future">("current");
+  const [statusFilter, setStatusFilter] = useState<"all" | "achieved" | "gap">("all");
+  const [expandedId, setExpandedId] = useState<number | null>(1);
+
+  const activeList = useMemo(() => {
+    const base = activeGroup === "current" ? CURRENT_COMPETENCIES : FUTURE_COMPETENCIES;
+    if (statusFilter === "achieved") {
+      return base.filter((c) => c.progress === "خیلی خوب" || c.progress === "خوب" || c.progress === "قابل قبول");
+    }
+    if (statusFilter === "gap") {
+      return base.filter((c) => c.progress === "کسب نشده" || c.progress === "نیازمند بهبود" || c.progress === "بسیار نیاز به تلاش");
+    }
+    return base;
+  }, [activeGroup, statusFilter]);
+
   return (
-    <motion.div
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      className="space-y-6 text-right relative"
-      dir="rtl"
-    >
-      {/* Sticky Job & Identity Box */}
-      <div className="sticky top-2 z-40 bg-slate-900 text-white rounded-2xl p-4 shadow-xl border border-slate-700/80 backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-3 w-full sm:w-auto">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-indigo-600 to-indigo-500 text-white flex items-center justify-center shadow-lg shrink-0 text-xl">
-            🏍️
+    <div ref={printableRef} className="max-w-6xl mx-auto py-2 sm:py-4 space-y-5 text-right animate-in fade-in duration-200" dir="rtl">
+      {/* Calm Header Identity */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-xs text-slate-500 flex-wrap">
+            <span className="font-semibold text-emerald-700">شغل مصوب فعلی</span>
+            <span aria-hidden="true">·</span>
+            <span>ستوان‌دوم محمدرضا یزدان‌پناه</span>
+            <span aria-hidden="true">·</span>
+            <span>کلانتری ۱۰۳ گاندی</span>
           </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[11px] font-black bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 px-2 py-0.5 rounded-full">
-                شغل مصوب فعلی (ثابت)
-              </span>
-              <span className="text-xs text-slate-300 font-bold">ستوان‌دوم محمدرضا یزدان پناه</span>
-            </div>
-            <h3 className="text-base font-black text-white mt-0.5">
-              مامور ارشد گشت انتظامی و فوریت‌های ۱۱۰ (گشت موتوری)
-            </h3>
-          </div>
+          <h1 className="text-base sm:text-lg font-bold text-slate-900">
+            مامور ارشد گشت انتظامی و فوریت‌های ۱۱۰ · هدف جانشینی: سرتیم گشت موتوری
+          </h1>
         </div>
 
-        <div className="flex items-center gap-4 text-xs shrink-0 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-800">
-          <div className="text-right">
-            <span className="text-[10px] text-slate-400 block">یگان خدمتی:</span>
-            <span className="text-slate-200 font-bold">کلانتری ۱۰۳ گاندی (واکنش سریع)</span>
-          </div>
-          <div className="bg-emerald-600/30 border border-emerald-500/40 rounded-xl px-3 py-1.5 text-center">
-            <span className="text-[10px] text-emerald-300 block">جایگاه جانشین‌پروری هدف:</span>
-            <span className="text-white font-black text-xs">سرتیم گشت موتوری ۱۱۰</span>
-          </div>
+        <div className="print:hidden shrink-0">
+          <PrintPreviewButton onClick={() => setIsPrintPreviewOpen(true)} />
         </div>
       </div>
 
-      {/* Succession Readiness & Competency Match Analysis Component */}
-      <motion.div variants={itemVariants}>
-        <SuccessionReadinessPanel />
-      </motion.div>
+      {/* Succession Readiness Panel */}
+      <SuccessionReadinessPanel />
 
-      {/* Top Description Box */}
-      <motion.div variants={itemVariants} className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-        <h3 className="font-extrabold text-slate-800 mb-3 text-lg border-r-4 border-indigo-600 pr-3">تحلیل شایستگی و جانشین‌پروری</h3>
-        <p className="text-slate-600 text-sm leading-relaxed max-w-5xl">
-          در این بخش، وضعیت شایستگی‌های مورد نیاز برای سمت فعلی (<strong className="text-indigo-950">مامور ارشد گشت موتوری ۱۱۰</strong>) و مسیر رشد شما برای دستیابی به جایگاه‌های آتی (<strong className="text-emerald-700">سرتیم گشت موتوری واکنش سریع</strong>) ترسیم شده است. برای ارتقای رتبه هر شایستگی، لازم است بر روی شاخص‌های عملکردی مرتبط تمرکز کنید.
-        </p>
-      </motion.div>
+      {/* Competency Group Switcher + Collapsible Accordion */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
+        <div className="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-bold text-slate-900">
+              ارزیابی شایستگی‌های سمت فعلی و جایگاه آینده
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              کسب عملکرد ممتاز در ۳ دوره متوالی زمان دستیابی به سمت آینده را تا ۵۰٪ کوتاه‌تر می‌کند.
+            </p>
+          </div>
 
-      {/* Table 1: Current Competency */}
-      <motion.div variants={itemVariants} className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-4 flex-wrap gap-4">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center">
-              <FileText className="w-5 h-5" />
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveGroup("current");
+                  setExpandedId(1);
+                }}
+                className={`px-3 py-1.5 rounded-lg transition cursor-pointer whitespace-nowrap ${
+                  activeGroup === "current" ? "bg-white text-slate-900 font-bold shadow-xs" : "text-slate-600 hover:text-slate-900 font-medium"
+                }`}
+              >
+                شایستگی سمت فعلی ({CURRENT_COMPETENCIES.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveGroup("future");
+                  setExpandedId(1);
+                }}
+                className={`px-3 py-1.5 rounded-lg transition cursor-pointer whitespace-nowrap ${
+                  activeGroup === "future" ? "bg-white text-slate-900 font-bold shadow-xs" : "text-slate-600 hover:text-slate-900 font-medium"
+                }`}
+              >
+                شایستگی سمت آینده ({FUTURE_COMPETENCIES.length})
+              </button>
             </div>
-            <h4 className="font-bold text-slate-800">شایستگی سمت فعلی</h4>
-            <span className="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-medium mr-2">
-              سابقه شغلی در این سمت: ۲ سال
-            </span>
+
+            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-[11px]">
+              {[
+                { id: "all", label: "همه" },
+                { id: "achieved", label: "کسب‌شده" },
+                { id: "gap", label: "نیازمند ارتقا" },
+              ].map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setStatusFilter(f.id as any)}
+                  className={`px-2.5 py-1 rounded-lg transition cursor-pointer whitespace-nowrap ${
+                    statusFilter === f.id ? "bg-white text-slate-900 font-bold shadow-xs" : "text-slate-600 hover:text-slate-900 font-medium"
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded-lg border border-slate-100">
-          <table className="w-full text-right text-xs">
-            <thead className="bg-[#F8FAFC] text-slate-600 border-b border-slate-100">
-              <tr>
-                <th className="p-3.5 font-bold w-12 text-center">#</th>
-                <th className="p-3.5 font-bold">عنوان شایستگی</th>
-                <th className="p-3.5 font-bold">اهمیت شایستگی</th>
-                <th className="p-3.5 font-bold">وضعیت پیشرفت</th>
-                <th className="p-3.5 font-bold">نوع شایستگی</th>
-                <th className="p-3.5 font-bold">شاخص‌های عملکردی مرتبط</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {CURRENT_COMPETENCIES.map((row) => (
-                <tr key={row.id} className="hover:bg-slate-50 transition-colors">
-                  <td className="p-3.5 text-slate-400 text-center font-mono">{row.id}</td>
-                  <td className="p-3.5 font-bold text-slate-700">{row.title}</td>
-                  <td className="p-3.5 text-slate-500 font-medium">{row.importance}</td>
-                  <td className="p-3.5">
-                    <span className={`px-3 py-1 rounded-full text-[11px] font-bold shadow-sm inline-block text-center min-w-[100px] ${getProgressBadgeStyle(row.progress)}`}>
+        <div className="divide-y divide-slate-100">
+          {activeList.map((row) => {
+            const isOpen = expandedId === row.id;
+            return (
+              <div key={row.id}>
+                <button
+                  type="button"
+                  onClick={() => setExpandedId(isOpen ? null : row.id)}
+                  className="w-full p-4 flex items-center justify-between gap-4 text-right hover:bg-slate-50/70 transition cursor-pointer"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="text-xs font-mono tabular-nums text-slate-400 w-5 shrink-0">{row.id}.</span>
+                    <div className="min-w-0">
+                      <div className="text-xs sm:text-sm font-semibold text-slate-900 truncate">{row.title}</div>
+                      <div className="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
+                        <span>نوع: {row.type}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>اهمیت: {row.importance}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span className={`text-xs font-semibold ${getProgressTone(row.progress)}`}>
                       {row.progress}
                     </span>
-                  </td>
-                  <td className="p-3.5 text-slate-500 font-medium">{row.type}</td>
-                  <td className="p-3.5 text-slate-500 text-[10px]">
-                    <div className="flex flex-wrap gap-1.5">
-                      {row.indicators.map((ind, i) => (
-                        <span key={i} className="bg-[#06B6D4]/10 text-[#0891B2] px-2.5 py-1 rounded-full font-bold">
-                          {ind}
-                        </span>
-                      ))}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                    {isOpen ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                  </div>
+                </button>
 
-        {/* Table 1 Pagination */}
-        <div className="flex flex-col sm:flex-row items-center justify-between pt-4 text-xs text-slate-500 gap-4">
-          <div className="flex items-center gap-2">
-            <span>تعداد سطرها در هر صفحه:</span>
-            <select className="border border-slate-200 rounded px-2 py-1 bg-white focus:outline-none">
-              <option>۱۰</option>
-            </select>
-            <span className="mr-4">۱-۱۰ از ۱/۲</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <button className="p-1 rounded border border-slate-200 hover:bg-slate-50 transition disabled:opacity-40" disabled>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-            <div className="flex gap-1">
-              <span className="w-6 h-6 rounded flex items-center justify-center bg-indigo-50 text-indigo-600 font-bold">۱</span>
-              <span className="w-6 h-6 rounded flex items-center justify-center hover:bg-slate-100 cursor-pointer">۲</span>
-              <span className="w-6 h-6 rounded flex items-center justify-center hover:bg-slate-100 cursor-pointer">۳</span>
-              <span className="px-1 flex items-center justify-center">...</span>
-              <span className="w-6 h-6 rounded flex items-center justify-center hover:bg-slate-100 cursor-pointer">۸</span>
-              <span className="w-6 h-6 rounded flex items-center justify-center hover:bg-slate-100 cursor-pointer">۹</span>
-              <span className="w-6 h-6 rounded flex items-center justify-center hover:bg-slate-100 cursor-pointer">۱۰</span>
-            </div>
-            <button className="p-1 rounded border border-slate-200 hover:bg-slate-50 transition">
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-          </div>
+                {isOpen && (
+                  <div className="border-t border-slate-100 bg-slate-50/40 px-5 py-3.5 text-xs text-slate-600">
+                    <span className="font-semibold text-slate-800">شاخص‌های عملکردی مرتبط: </span>
+                    {row.indicators.join(" · ")}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
-      </motion.div>
+      </div>
 
-      {/* Career Path Promotion Banner */}
-      <motion.div variants={itemVariants} className="bg-gradient-to-r from-cyan-50 to-indigo-50 rounded-xl p-5 border border-indigo-100 space-y-2">
-        <h4 className="font-extrabold text-indigo-900 text-sm">افزایش سرعت ارتقا در کارراهه شغلی</h4>
-        <p className="text-xs text-indigo-700 leading-relaxed">
-          در صورتی که برای سه دوره ی عملکردی مداوم عملکرد خیلی خوب یا طلایی داشته باشید میتوانید زمان دستیابی به سمت آینده رو تا ۵۰٪ کوتاه تر کنید و با سرعت بیشتری پیش بروید.
-        </p>
-      </motion.div>
-
-      {/* Table 2: Future Competency */}
-      <motion.div variants={itemVariants} className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-4 flex-wrap gap-4">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center">
-              <FileText className="w-5 h-5" />
-            </div>
-            <h4 className="font-bold text-slate-800">شایستگی سمت آینده</h4>
-            <span className="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-medium mr-2">
-              سابقه خدمت مورد نیاز: ۲ سال | پیشرفت شایستگی: ۲/۱۰
-            </span>
-          </div>
-        </div>
-
-        <div className="overflow-x-auto rounded-lg border border-slate-100">
-          <table className="w-full text-right text-xs">
-            <thead className="bg-[#F8FAFC] text-slate-600 border-b border-slate-100">
-              <tr>
-                <th className="p-3.5 font-bold w-12 text-center">#</th>
-                <th className="p-3.5 font-bold">عنوان شایستگی</th>
-                <th className="p-3.5 font-bold">اهمیت شایستگی</th>
-                <th className="p-3.5 font-bold">وضعیت پیشرفت</th>
-                <th className="p-3.5 font-bold">نوع شایستگی</th>
-                <th className="p-3.5 font-bold">شاخص‌های عملکردی مرتبط</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {FUTURE_COMPETENCIES.map((row) => (
-                <tr key={row.id} className="hover:bg-slate-50 transition-colors">
-                  <td className="p-3.5 text-slate-400 text-center font-mono">{row.id}</td>
-                  <td className="p-3.5 font-bold text-slate-700">{row.title}</td>
-                  <td className="p-3.5 text-slate-500 font-medium">{row.importance}</td>
-                  <td className="p-3.5">
-                    <span className={`px-3 py-1 rounded-full text-[11px] font-bold shadow-sm inline-block text-center min-w-[100px] ${getProgressBadgeStyle(row.progress)}`}>
-                      {row.progress}
-                    </span>
-                  </td>
-                  <td className="p-3.5 text-slate-500 font-medium">{row.type}</td>
-                  <td className="p-3.5 text-slate-500 text-[10px]">
-                    <div className="flex flex-wrap gap-1.5">
-                      {row.indicators.map((ind, i) => (
-                        <span key={i} className="bg-[#06B6D4]/10 text-[#0891B2] px-2.5 py-1 rounded-full font-bold">
-                          {ind}
-                        </span>
-                      ))}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Table 2 Pagination */}
-        <div className="flex flex-col sm:flex-row items-center justify-between pt-4 text-xs text-slate-500 gap-4">
-          <div className="flex items-center gap-2">
-            <span>تعداد سطرها در هر صفحه:</span>
-            <select className="border border-slate-200 rounded px-2 py-1 bg-white focus:outline-none">
-              <option>۱۰</option>
-            </select>
-            <span className="mr-4">۱-۱۰ از ۱/۲</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <button className="p-1 rounded border border-slate-200 hover:bg-slate-50 transition disabled:opacity-40" disabled>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-            <div className="flex gap-1">
-              <span className="w-6 h-6 rounded flex items-center justify-center bg-indigo-50 text-indigo-600 font-bold">۱</span>
-              <span className="w-6 h-6 rounded flex items-center justify-center hover:bg-slate-100 cursor-pointer">۲</span>
-              <span className="w-6 h-6 rounded flex items-center justify-center hover:bg-slate-100 cursor-pointer">۳</span>
-              <span className="px-1 flex items-center justify-center">...</span>
-              <span className="w-6 h-6 rounded flex items-center justify-center hover:bg-slate-100 cursor-pointer">۸</span>
-              <span className="w-6 h-6 rounded flex items-center justify-center hover:bg-slate-100 cursor-pointer">۹</span>
-              <span className="w-6 h-6 rounded flex items-center justify-center hover:bg-slate-100 cursor-pointer">۱۰</span>
-            </div>
-            <button className="p-1 rounded border border-slate-200 hover:bg-slate-50 transition">
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      </motion.div>
-    </motion.div>
+      <PerformancePrintPreviewModal
+        isOpen={isPrintPreviewOpen}
+        onClose={() => setIsPrintPreviewOpen(false)}
+        sourceRef={printableRef}
+        title="کارنامه تحلیل شایستگی و مسیر جانشین‌پروری"
+        subtitle="ارزیابی آمادگی ارتقای شغلی و شایستگی‌های سمت فعلی و هدف"
+      />
+    </div>
   );
 }

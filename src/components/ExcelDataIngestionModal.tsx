@@ -94,19 +94,16 @@ export function ExcelDataIngestionModal() {
         className="bg-white rounded-3xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]"
       >
         {/* Header */}
-        <div className="p-6 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between">
+        <div className="p-5 sm:p-6 bg-white border-b border-slate-200/90 text-slate-900 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 flex items-center justify-center shadow-lg">
+            <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center">
               <FileSpreadsheet className="w-6 h-6" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-400/30">
-                  لایه ۳ معماری: ورود دسته‌ای داده‌ها
-                </span>
-                <span className="text-xs text-slate-400 font-mono">XLSX / CSV Ingestion</span>
+              <div className="flex items-center gap-2 text-xs text-slate-500 font-bold">
+                <span>لایه ۳ معماری: ورود دسته‌ای داده‌ها · XLSX / CSV Ingestion</span>
               </div>
-              <h3 className="text-lg font-black mt-1">بارگذاری و پردازش هوشمند فایل‌های اکسل و شاخص‌های فراجا</h3>
+              <h3 className="text-lg font-black text-slate-900 mt-0.5">بارگذاری و پردازش هوشمند فایل‌های اکسل و شاخص‌های فراجا</h3>
             </div>
           </div>
           <button 
@@ -114,7 +111,7 @@ export function ExcelDataIngestionModal() {
               clearImportSummary();
               setIsIngestionModalOpen(false);
             }}
-            className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-white/10 transition"
+            className="text-slate-400 hover:text-slate-700 p-2 rounded-xl hover:bg-slate-100 transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

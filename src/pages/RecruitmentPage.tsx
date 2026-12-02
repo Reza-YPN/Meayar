@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { 
-  Candidate, 
-  SelectionStage, 
-  CandidateStatus, 
-  CandidateRank, 
-  TargetUnit, 
-  INITIAL_CANDIDATES, 
-  FARAJA_ACADEMIES 
+import {
+  Candidate,
+  SelectionStage,
+  CandidateStatus,
+  CandidateRank,
+  TargetUnit,
+  INITIAL_CANDIDATES,
 } from '../data/recruitmentData';
 import { RecruitmentFunnel } from '../components/recruitment/RecruitmentFunnel';
 import { CandidateDetailModal } from '../components/recruitment/CandidateDetailModal';
@@ -15,28 +14,25 @@ import { RecruitmentAnalyticsView } from '../components/recruitment/RecruitmentA
 import { CommissionBoardView } from '../components/recruitment/CommissionBoardView';
 import { SelectionCriteriaGuide } from '../components/recruitment/SelectionCriteriaGuide';
 import { NewCandidateModal } from '../components/recruitment/NewCandidateModal';
-import { 
-  UserPlus, 
-  Users, 
-  Search, 
-  Filter, 
-  FileCheck, 
-  CheckCircle2, 
-  XCircle, 
-  AlertCircle, 
-  BarChart3, 
-  Award, 
-  BookOpen, 
-  Building2, 
-  HeartPulse, 
+import {
+  UserPlus,
+  Users,
+  Search,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  BarChart3,
+  Award,
+  BookOpen,
   Download,
   RotateCcw,
-  Shield,
-  Clock
+  Clock,
+  ChevronDown,
+  ChevronUp,
+  Eye,
 } from 'lucide-react';
 
 export function RecruitmentPage() {
-  // Load persisted candidates
   const [candidates, setCandidates] = useState<Candidate[]>(() => {
     const saved = localStorage.getItem('faraja_recruitment_candidates');
     if (saved) {
@@ -53,7 +49,6 @@ export function RecruitmentPage() {
     localStorage.setItem('faraja_recruitment_candidates', JSON.stringify(candidates));
   }, [candidates]);
 
-  // Active view tab: dossiers, analytics, commission, criteria
   const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<'dossiers' | 'analytics' | 'commission' | 'criteria'>('dossiers');
 
@@ -64,18 +59,17 @@ export function RecruitmentPage() {
     }
   }, [searchParams]);
 
-  // Filter state
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFunnelStage, setSelectedFunnelStage] = useState<SelectionStage | 'all'>('all');
   const [selectedRank, setSelectedRank] = useState<CandidateRank | 'all'>('all');
   const [selectedUnit, setSelectedUnit] = useState<TargetUnit | 'all'>('all');
   const [selectedStatus, setSelectedStatus] = useState<CandidateStatus | 'all'>('all');
+  const [expandedCandidateId, setExpandedCandidateId] = useState<string | null>(candidates[0]?.id ?? null);
+  const [confirmReset, setConfirmReset] = useState(false);
 
-  // Modal states
   const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(null);
   const [showNewCandidateModal, setShowNewCandidateModal] = useState(false);
 
-  // Status update handler from detail modal
   const handleUpdateCandidateStatus = (
     candidateId: string,
     newStatus: CandidateStatus,
@@ -104,7 +98,6 @@ export function RecruitmentPage() {
       })
     );
 
-    // Update opened modal state as well
     if (selectedCandidate && selectedCandidate.id === candidateId) {
       setSelectedCandidate(prev => prev ? {
         ...prev,
@@ -121,12 +114,11 @@ export function RecruitmentPage() {
     }
   };
 
-  // Add new candidate handler
   const handleAddCandidate = (newCand: Candidate) => {
     setCandidates(prev => [newCand, ...prev]);
+    setExpandedCandidateId(newCand.id);
   };
 
-  // Batch commission approval
   const handleBatchApprove = (candidateIds: string[], targetAcademy: string) => {
     setCandidates(prev =>
       prev.map(c => {
@@ -148,15 +140,17 @@ export function RecruitmentPage() {
     );
   };
 
-  // Reset demo data
   const handleResetData = () => {
-    if (window.confirm('آیا از بازنشانی اطلاعات به مقادیر پیش‌فرض اطمینان دارید؟')) {
-      setCandidates(INITIAL_CANDIDATES);
-      localStorage.removeItem('faraja_recruitment_candidates');
+    if (!confirmReset) {
+      setConfirmReset(true);
+      setTimeout(() => setConfirmReset(false), 3500);
+      return;
     }
+    setCandidates(INITIAL_CANDIDATES);
+    localStorage.removeItem('faraja_recruitment_candidates');
+    setConfirmReset(false);
   };
 
-  // Export simple CSV / Print
   const handleExportData = () => {
     const header = ['کد داوطلبی', 'نام و نام خانوادگی', 'کدملی', 'مقطع', 'رده هدف', 'مرحله جاری', 'وضعیت', 'نمره کل', 'مرکز آموزش'];
     const rows = candidates.map(c => [
@@ -180,13 +174,12 @@ export function RecruitmentPage() {
     document.body.removeChild(link);
   };
 
-  // Filter candidates
   const filteredCandidates = candidates.filter(c => {
-    const matchesSearch = 
-      c.fullName.includes(searchQuery) || 
-      c.nationalCode.includes(searchQuery) || 
+    const matchesSearch =
+      c.fullName.includes(searchQuery) ||
+      c.nationalCode.includes(searchQuery) ||
       c.trackingCode.toLowerCase().includes(searchQuery.toLowerCase());
-    
+
     const matchesStage = selectedFunnelStage === 'all' || c.currentStage === selectedFunnelStage;
     const matchesRank = selectedRank === 'all' || c.rankTarget === selectedRank;
     const matchesUnit = selectedUnit === 'all' || c.targetUnit === selectedUnit;
@@ -195,222 +188,186 @@ export function RecruitmentPage() {
     return matchesSearch && matchesStage && matchesRank && matchesUnit && matchesStatus;
   });
 
-  // KPI Calculations
-  const totalCount = 3480; // Full registered in cycle
+  const totalCount = 3480;
   const activeSampleCount = candidates.length;
   const approvedCount = candidates.filter(c => c.status === 'تایید نهایی و آماده اعزام').length;
   const conditionalCount = candidates.filter(c => c.status === 'مشروط به معاینه مجدد').length;
   const rejectedCount = candidates.filter(c => c.status === 'رد صلاحیت شده').length;
 
   return (
-    <div className="space-y-6 pb-12" dir="rtl">
-      
+    <div className="max-w-6xl mx-auto py-2 sm:py-4 space-y-5 text-right animate-in fade-in duration-200" dir="rtl">
       {/* Top Header Card */}
-      <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs space-y-4">
+      <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 space-y-4">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="bg-slate-900 text-white text-xs font-black px-3 py-1 rounded-lg flex items-center gap-1.5 shadow-2xs">
-                <Shield className="w-3.5 h-3.5 text-amber-400" />
-                مرکز گزینش و استخدام فراجا
-              </span>
-              <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-black px-2.5 py-0.5 rounded-lg">
-                دوره استخدامی سراسری زمستان ۱۴۰۴
-              </span>
-              <span className="bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-black px-2.5 py-0.5 rounded-lg font-mono">
-                کد رهگیری ابلاغ ستاد کل: FR-REC-1404
-              </span>
-            </div>
-            <h1 className="text-xl md:text-2xl font-black text-slate-900">
-              سامانه هوشمند مدیریت فرآیندهای جذب، گزینش و ورود نیروی انسانی فراجا
+          <div className="space-y-1">
+            <p className="text-xs text-slate-500 font-medium">
+              مرکز گزینش و استخدام فراجا · دوره استخدامی سراسری زمستان ۱۴۰۴ · کد پیگیری <span className="font-mono">FR-REC-1404</span>
+            </p>
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
+              مدیریت فرآیندهای جذب، گزینش و ورود نیروی انسانی
             </h1>
-            <p className="text-xs md:text-sm text-slate-500 font-medium max-w-4xl leading-relaxed">
-              داشبورد تصمیم‌سازی مدیریت ارشد برای پایش خط سیر پرونده داوطلبان، نتایج معاینات بهداری، آزمون‌های آمادگی جسمانی، مصاحبه‌های عقیدتی-سیاسی، استعلامات حفاظتی و صدور امریه کمیسیون عالی.
+            <p className="text-xs sm:text-sm text-slate-500 max-w-3xl leading-relaxed">
+              پایش پرونده داوطلبان، نتایج معاینات بهداری، آزمون‌های آمادگی جسمانی، مصاحبه و صدور امریه کمیسیون عالی
             </p>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+          <div className="flex items-center gap-2 flex-wrap shrink-0">
             <button
               onClick={handleExportData}
-              className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
             >
               <Download className="w-4 h-4" />
               خروجی اکسل
             </button>
             <button
               onClick={() => setShowNewCandidateModal(true)}
-              className="px-4 py-2 bg-indigo-900 hover:bg-indigo-800 text-white rounded-xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
             >
-              <UserPlus className="w-4 h-4 text-emerald-400" />
+              <UserPlus className="w-4 h-4" />
               ثبت داوطلب جدید
             </button>
             <button
               onClick={handleResetData}
               title="بازنشانی داده‌ها"
-              className="p-2 text-slate-400 hover:text-slate-600 rounded-xl transition cursor-pointer"
+              className={`px-2.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1 ${
+                confirmReset
+                  ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                  : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100'
+              }`}
             >
               <RotateCcw className="w-4 h-4" />
+              {confirmReset && <span>تأیید بازنشانی</span>}
             </button>
           </div>
         </div>
 
         {/* 4 Navigation Tabs */}
         <div className="pt-3 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2">
-          <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200 overflow-x-auto">
-            <button
-              onClick={() => setActiveTab('dossiers')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition cursor-pointer whitespace-nowrap ${
-                activeTab === 'dossiers'
-                  ? 'bg-white text-indigo-900 shadow-xs border border-slate-200/60'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <Users className="w-4 h-4 text-indigo-600" />
-              <span>کارتابل پرونده‌های گزینش ({filteredCandidates.length})</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('analytics')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition cursor-pointer whitespace-nowrap ${
-                activeTab === 'analytics'
-                  ? 'bg-white text-indigo-900 shadow-xs border border-slate-200/60'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <BarChart3 className="w-4 h-4 text-indigo-600" />
-              <span>تحلیل داده‌محور و گزارش‌های آماری</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('commission')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition cursor-pointer whitespace-nowrap ${
-                activeTab === 'commission'
-                  ? 'bg-white text-indigo-900 shadow-xs border border-slate-200/60'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <Award className="w-4 h-4 text-indigo-600" />
-              <span>کمیسیون نهایی و صدور امریه اعزام</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('criteria')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition cursor-pointer whitespace-nowrap ${
-                activeTab === 'criteria'
-                  ? 'bg-white text-indigo-900 shadow-xs border border-slate-200/60'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <BookOpen className="w-4 h-4 text-indigo-600" />
-              <span>معیارها و ضوابط استخدامی فراجا</span>
-            </button>
+          <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl overflow-x-auto">
+            {[
+              { id: 'dossiers', label: `کارتابل پرونده‌ها (${filteredCandidates.length})`, icon: Users },
+              { id: 'analytics', label: 'تحلیل داده‌محور و گزارش‌ها', icon: BarChart3 },
+              { id: 'commission', label: 'کمیسیون نهایی و اعزام', icon: Award },
+              { id: 'criteria', label: 'ضوابط استخدامی فراجا', icon: BookOpen },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id as any)}
+                  className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs transition cursor-pointer whitespace-nowrap ${
+                    isActive
+                      ? 'bg-white text-slate-900 font-bold shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-emerald-600' : 'text-slate-400'}`} />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="text-[11px] font-bold text-slate-500">
-            مرحله پایش: <strong className="text-indigo-800">بررسی پرونده‌های اعزام بهمن‌ماه</strong>
+          <div className="text-xs text-slate-500">
+            مرحله پایش: <strong className="text-slate-800">بررسی پرونده‌های اعزام بهمن‌ماه</strong>
           </div>
         </div>
       </div>
 
       {/* KPI Cards Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        <div className="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex items-center justify-between">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200/90 flex items-center justify-between">
           <div>
-            <span className="text-[11px] text-slate-400 font-bold block">کل ثبت‌نامی‌ها</span>
-            <span className="text-xl font-black text-slate-900 font-mono">{totalCount.toLocaleString('fa-IR')}</span>
+            <span className="text-xs text-slate-500 block">کل ثبت‌نامی‌ها</span>
+            <span className="text-xl font-bold text-slate-900 font-mono tabular-nums mt-0.5 block">{totalCount.toLocaleString('fa-IR')}</span>
           </div>
-          <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
-            <Users className="w-5 h-5" />
+          <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
+            <Users className="w-4 h-4" />
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex items-center justify-between">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200/90 flex items-center justify-between">
           <div>
-            <span className="text-[11px] text-slate-400 font-bold block">پرونده‌های نمونه فعال</span>
-            <span className="text-xl font-black text-indigo-700 font-mono">{activeSampleCount} نفر</span>
+            <span className="text-xs text-slate-500 block">پرونده‌های فعال</span>
+            <span className="text-xl font-bold text-slate-900 font-mono tabular-nums mt-0.5 block">{activeSampleCount} نفر</span>
           </div>
-          <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center">
-            <Clock className="w-5 h-5" />
+          <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
+            <Clock className="w-4 h-4" />
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex items-center justify-between">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200/90 flex items-center justify-between">
           <div>
-            <span className="text-[11px] text-slate-400 font-bold block">تأیید نهایی کمیسیون</span>
-            <span className="text-xl font-black text-emerald-600 font-mono">{approvedCount} نفر</span>
+            <span className="text-xs text-slate-500 block">تأیید نهایی کمیسیون</span>
+            <span className="text-xl font-bold text-emerald-600 font-mono tabular-nums mt-0.5 block">{approvedCount} نفر</span>
           </div>
-          <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-            <CheckCircle2 className="w-5 h-5" />
+          <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <CheckCircle2 className="w-4 h-4" />
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex items-center justify-between">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200/90 flex items-center justify-between">
           <div>
-            <span className="text-[11px] text-slate-400 font-bold block">مشروط / بهداری مجدد</span>
-            <span className="text-xl font-black text-amber-600 font-mono">{conditionalCount} نفر</span>
+            <span className="text-xs text-slate-500 block">مشروط / بهداری مجدد</span>
+            <span className="text-xl font-bold text-amber-600 font-mono tabular-nums mt-0.5 block">{conditionalCount} نفر</span>
           </div>
-          <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center">
-            <AlertCircle className="w-5 h-5" />
+          <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <AlertCircle className="w-4 h-4" />
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex items-center justify-between">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200/90 flex items-center justify-between">
           <div>
-            <span className="text-[11px] text-slate-400 font-bold block">رد صلاحیت شده</span>
-            <span className="text-xl font-black text-rose-600 font-mono">{rejectedCount} نفر</span>
+            <span className="text-xs text-slate-500 block">رد صلاحیت شده</span>
+            <span className="text-xl font-bold text-rose-600 font-mono tabular-nums mt-0.5 block">{rejectedCount} نفر</span>
           </div>
-          <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center">
-            <XCircle className="w-5 h-5" />
+          <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+            <XCircle className="w-4 h-4" />
           </div>
         </div>
       </div>
 
-      {/* Recruitment Funnel Visualizer (interactive filter) */}
+      {/* Recruitment Funnel */}
       <RecruitmentFunnel
         selectedStage={selectedFunnelStage}
         onSelectStage={setSelectedFunnelStage}
       />
 
-      {/* TAB CONTENT 1: Dossiers Management Desk */}
+      {/* TAB CONTENT 1: Collapsible Dossiers */}
       {activeTab === 'dossiers' && (
         <div className="space-y-4">
-          {/* Multi-Filter Bar */}
-          <div className="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
-            {/* Search */}
-            <div className="relative flex-1 min-w-[240px]">
-              <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
+          <div className="bg-white p-4 rounded-2xl border border-slate-200/90 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+            <div className="relative flex-1 min-w-[220px]">
+              <Search className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="جستجوی داوطلب با نام، کدملی یا شماره پرونده گزینش..."
-                className="w-full bg-slate-50 border border-slate-200 rounded-2xl pr-10 pl-4 py-2 text-xs font-bold text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                placeholder="جستجوی داوطلب با نام، کدملی یا شماره پرونده..."
+                className="w-full bg-slate-50/70 border border-slate-200 rounded-xl pr-9 pl-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-emerald-500"
               />
             </div>
 
-            {/* Dropdowns */}
             <div className="flex items-center gap-2 flex-wrap">
-              {/* Rank Filter */}
               <select
                 value={selectedRank}
                 onChange={(e) => setSelectedRank(e.target.value as any)}
-                className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700"
+                className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-emerald-500"
               >
-                <option value="all">همه مقاطع تحصیلی/رتبه‌ای</option>
+                <option value="all">همه مقاطع</option>
                 <option value="درجه‌داری پیمانی">درجه‌داری پیمانی</option>
                 <option value="دانشجوی دانشگاه امین">دانشجوی دانشگاه امین</option>
                 <option value="افسری دانش‌آموخته">افسری دانش‌آموخته</option>
                 <option value="بانوان (دانشکده کوثر)">بانوان (کوثر)</option>
               </select>
 
-              {/* Target Unit Filter */}
               <select
                 value={selectedUnit}
                 onChange={(e) => setSelectedUnit(e.target.value as any)}
-                className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700"
+                className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-emerald-500"
               >
-                <option value="all">همه رده‌های انتظامی</option>
+                <option value="all">همه رده‌ها</option>
                 <option value="فرماندهی مرزبانی">مرزبانی</option>
                 <option value="پلیس پیشگیری (کلانتری و پاسگاه‌ها)">پلیس پیشگیری</option>
                 <option value="یگان ویژه">یگان ویژه</option>
@@ -419,11 +376,10 @@ export function RecruitmentPage() {
                 <option value="پلیس فتا">پلیس فتا</option>
               </select>
 
-              {/* Status Filter */}
               <select
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value as any)}
-                className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700"
+                className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-emerald-500"
               >
                 <option value="all">همه وضعیت‌ها</option>
                 <option value="در حال بررسی">در حال بررسی</option>
@@ -434,133 +390,122 @@ export function RecruitmentPage() {
             </div>
           </div>
 
-          {/* Dossiers Data Table */}
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-right text-xs">
-                <thead>
-                  <tr className="bg-slate-50 text-slate-500 font-black border-b border-slate-200">
-                    <th className="p-4">شماره پرونده / داوطلب</th>
-                    <th className="p-4">مقطع / رده هدف</th>
-                    <th className="p-4">مشخصات فیزیکی (BMI)</th>
-                    <th className="p-4">مرحله جاری ارزیابی</th>
-                    <th className="p-4 text-center">نمره کل شایستگی</th>
-                    <th className="p-4">سهمیه‌ها</th>
-                    <th className="p-4 text-center">وضعیت پرونده</th>
-                    <th className="p-4 text-center">اقدام مدیریتی</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
-                  {filteredCandidates.length === 0 ? (
-                    <tr>
-                      <td colSpan={8} className="p-8 text-center text-slate-400">
-                        پرونده‌ای مطابق با فیلترهای انتخابی یافت نشد.
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredCandidates.map((c) => (
-                      <tr key={c.id} className="hover:bg-slate-50/80 transition">
-                        <td className="p-4">
-                          <div className="flex items-center gap-2.5">
-                            <div className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center font-black text-slate-600 text-xs shrink-0">
-                              {c.fullName.slice(0, 2)}
-                            </div>
-                            <div>
-                              <span className="font-black text-slate-900 block">{c.fullName}</span>
-                              <span className="text-[11px] text-slate-400 font-mono">{c.trackingCode} | {c.nationalCode}</span>
-                            </div>
+          <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden divide-y divide-slate-100">
+            {filteredCandidates.length === 0 ? (
+              <div className="p-8 text-center text-xs text-slate-400">
+                پرونده‌ای مطابق با فیلترهای انتخابی یافت نشد.
+              </div>
+            ) : (
+              filteredCandidates.map((c) => {
+                const isExpanded = expandedCandidateId === c.id;
+                const statusBadge =
+                  c.status === 'تایید نهایی و آماده اعزام'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200/70'
+                    : c.status === 'رد صلاحیت شده'
+                    ? 'bg-rose-50 text-rose-700 border-rose-200/70'
+                    : c.status === 'مشروط به معاینه مجدد'
+                    ? 'bg-amber-50 text-amber-700 border-amber-200/70'
+                    : 'bg-slate-100 text-slate-700 border-slate-200';
+
+                return (
+                  <div key={c.id}>
+                    <button
+                      type="button"
+                      onClick={() => setExpandedCandidateId(isExpanded ? null : c.id)}
+                      className="w-full p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-right hover:bg-slate-50/60 transition cursor-pointer"
+                    >
+                      <div className="flex items-start sm:items-center gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center font-bold text-slate-700 text-xs shrink-0">
+                          {c.fullName.slice(0, 2)}
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-sm font-bold text-slate-900">{c.fullName}</span>
+                            <span className="text-xs text-slate-400">·</span>
+                            <span className="text-xs text-slate-600">{c.rankTarget}</span>
                           </div>
-                        </td>
+                          <p className="text-[11px] text-slate-400 mt-0.5 font-mono tabular-nums">
+                            {c.trackingCode} · کدملی {c.nationalCode} · {c.targetUnit}
+                          </p>
+                        </div>
+                      </div>
 
-                        <td className="p-4">
-                          <span className="font-black text-slate-800 block">{c.rankTarget}</span>
-                          <span className="text-[11px] text-indigo-700 font-bold">{c.targetUnit}</span>
-                        </td>
+                      <div className="flex items-center justify-between sm:justify-end gap-3">
+                        <span className="text-xs font-bold font-mono tabular-nums text-slate-800">
+                          نمره {c.scores.overallScore}
+                        </span>
+                        <span className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold ${statusBadge}`}>
+                          {c.status}
+                        </span>
+                        {isExpanded ? (
+                          <ChevronUp className="w-4 h-4 text-slate-400" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4 text-slate-400" />
+                        )}
+                      </div>
+                    </button>
 
-                        <td className="p-4">
-                          <span className="block font-mono text-[11px]">قد: {c.height} | وزن: {c.weight}</span>
-                          <span className="text-[10px] text-slate-400 font-bold font-mono">BMI: {c.bmi}</span>
-                        </td>
-
-                        <td className="p-4">
-                          <span className="bg-slate-100 text-slate-800 font-bold text-[11px] px-2.5 py-1 rounded-lg inline-block border border-slate-200">
-                            {c.currentStage}
-                          </span>
-                        </td>
-
-                        <td className="p-4 text-center">
-                          <span className="text-sm font-black font-mono text-indigo-900 bg-indigo-50 px-2 py-0.5 rounded-md">
-                            {c.scores.overallScore}
-                          </span>
-                        </td>
-
-                        <td className="p-4">
-                          <div className="flex flex-wrap gap-1 max-w-[170px]">
-                            {c.quotas.map((q, idx) => (
-                              <span key={idx} className="bg-amber-50 text-amber-800 border border-amber-200/80 text-[10px] font-bold px-1.5 py-0.5 rounded-md">
-                                {q}
-                              </span>
-                            ))}
+                    {isExpanded && (
+                      <div className="px-4 pb-4 pt-3 border-t border-slate-100 bg-slate-50/40 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 flex-1">
+                          <div>
+                            <span className="text-slate-400 block">مرحله جاری</span>
+                            <span className="font-bold text-slate-800 mt-0.5 block">{c.currentStage}</span>
                           </div>
-                        </td>
-
-                        <td className="p-4 text-center">
-                          <span className={`px-2.5 py-1 rounded-full text-[11px] font-black inline-block ${
-                            c.status === 'تایید نهایی و آماده اعزام'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : c.status === 'رد صلاحیت شده'
-                              ? 'bg-rose-100 text-rose-800'
-                              : c.status === 'مشروط به معاینه مجدد'
-                              ? 'bg-amber-100 text-amber-800'
-                              : 'bg-blue-100 text-blue-800'
-                          }`}>
-                            {c.status}
-                          </span>
-                          {c.assignedAcademy && (
-                            <span className="text-[10px] text-slate-500 font-medium block mt-1 line-clamp-1">
-                              {c.assignedAcademy}
+                          <div>
+                            <span className="text-slate-400 block">مشخصات فیزیکی</span>
+                            <span className="font-mono text-slate-800 mt-0.5 block">
+                              قد {c.height} · وزن {c.weight} (BMI {c.bmi})
                             </span>
-                          )}
-                        </td>
+                          </div>
+                          <div>
+                            <span className="text-slate-400 block">سهمیه / امتیاز ویژه</span>
+                            <span className="font-medium text-slate-800 mt-0.5 block">
+                              {c.quotas.length > 0 ? c.quotas.join('، ') : 'ندارد'}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="text-slate-400 block">مرکز آموزش تخصیص‌یافته</span>
+                            <span className="font-medium text-slate-800 mt-0.5 block">
+                              {c.assignedAcademy || 'تعیین نشده'}
+                            </span>
+                          </div>
+                        </div>
 
-                        <td className="p-4 text-center">
-                          <button
-                            onClick={() => setSelectedCandidate(c)}
-                            className="px-3.5 py-1.5 bg-indigo-900 hover:bg-indigo-800 text-white rounded-xl text-[11px] font-black transition cursor-pointer shadow-2xs"
-                          >
-                            بررسی پرونده
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedCandidate(c)}
+                          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition cursor-pointer shrink-0"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          بررسی کامل پرونده
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
           </div>
         </div>
       )}
 
-      {/* TAB CONTENT 2: Analytics & Reports */}
       {activeTab === 'analytics' && (
         <RecruitmentAnalyticsView candidates={candidates} />
       )}
 
-      {/* TAB CONTENT 3: Commission Board */}
       {activeTab === 'commission' && (
-        <CommissionBoardView 
+        <CommissionBoardView
           candidates={candidates}
           onApproveBatch={handleBatchApprove}
           onOpenCandidateModal={c => setSelectedCandidate(c)}
         />
       )}
 
-      {/* TAB CONTENT 4: Faraja Selection Criteria Guide */}
       {activeTab === 'criteria' && (
         <SelectionCriteriaGuide />
       )}
 
-      {/* Candidate Detail Inspection Modal */}
       {selectedCandidate && (
         <CandidateDetailModal
           candidate={selectedCandidate}
@@ -569,14 +514,12 @@ export function RecruitmentPage() {
         />
       )}
 
-      {/* New Candidate Registration Modal */}
       {showNewCandidateModal && (
         <NewCandidateModal
           onClose={() => setShowNewCandidateModal(false)}
           onAddCandidate={handleAddCandidate}
         />
       )}
-
     </div>
   );
 }

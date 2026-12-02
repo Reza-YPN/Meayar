@@ -132,7 +132,7 @@ export function PasswordResetModal({ isOpen, onClose }: { isOpen: boolean; onClo
                 <div className="pt-2">
                   <button
                     type="submit"
-                    className="w-full bg-[#4455A5] hover:bg-indigo-700 text-white text-xs font-bold py-2.5 rounded-lg transition-colors shadow-sm"
+                    className="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 rounded-xl transition-colors cursor-pointer"
                   >
                     ارسال
                   </button>
@@ -141,7 +141,7 @@ export function PasswordResetModal({ isOpen, onClose }: { isOpen: boolean; onClo
             ) : (
               /* Step 2: Success Step */
               <div className="text-center space-y-6 py-4">
-                <div className="w-16 h-16 bg-indigo-50 text-[#4455A5] rounded-full flex items-center justify-center mx-auto shadow-inner">
+                <div className="w-16 h-16 bg-emerald-50 text-emerald-700 rounded-full flex items-center justify-center mx-auto">
                   <CheckCircle className="w-10 h-10" />
                 </div>
                 
@@ -152,7 +152,7 @@ export function PasswordResetModal({ isOpen, onClose }: { isOpen: boolean; onClo
                 <div className="pt-2">
                   <button
                     onClick={onClose}
-                    className="w-full bg-[#4455A5] hover:bg-indigo-700 text-white text-xs font-bold py-2.5 rounded-lg transition-colors shadow-sm"
+                    className="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 rounded-xl transition-colors cursor-pointer"
                   >
                     متوجه شدم!
                   </button>
